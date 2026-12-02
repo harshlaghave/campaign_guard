@@ -36,6 +36,11 @@ The campaign review workbench currently includes:
 - CSV upload and a downloadable sample list
 - CSV replacement preview with an explicit confirmation before the current list is changed
 - Map message-template fields to differently named CSV columns
+- Step-aware message previews with missing-field highlights and clickable CSV-field insertion
+- Warning indicators on message steps and automatic checks after template edits or confirmed CSV imports
+- Filterable lead table with multi-select bulk exclusion and inclusion
+- Campaign draft duplication and guarded deletion
+- High-contrast slate and forest-green UI with restrained status colors
 - Download of ready, non-excluded leads as CSV
 - Full review report CSV with per-lead status and issue details, including excluded leads
 - Per-lead personalized message previews

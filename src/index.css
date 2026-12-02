@@ -2,8 +2,8 @@
 
 :root {
   font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  color: #263831;
-  background: #f4f6f2;
+  color: #0F172A;
+  background: #F8FAFC;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -33,11 +33,11 @@ button {
 }
 
 ::selection {
-  color: #1d4738;
-  background: #dce9df;
+  color: #14532D;
+  background: #ECFDF5;
 }
 
 :focus-visible {
-  outline: 2px solid #3e7964;
+  outline: 2px solid #14532D;
   outline-offset: 2px;
 }

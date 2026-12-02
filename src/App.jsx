@@ -1,7 +1,12 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import CampaignInspector from './pages/CampaignInspector'
 import { createInitialWorkspace } from './data/demoCampaign'
-import { normalizeFieldName, validateCampaign } from './utils/campaignValidation'
+import {
+  extractTemplateVariables,
+  findFieldKey,
+  normalizeFieldName,
+  validateCampaign,
+} from './utils/campaignValidation'
 import { createReadyLeadsCsv, createReviewReportCsv } from './utils/exportReadyLeads'
 import { parseLeadsCsv } from './utils/parseLeadsCsv'
 
@@ -17,6 +22,7 @@ function App() {
   const [pendingImport, setPendingImport] = useState(null)
   const [exportError, setExportError] = useState('')
   const [feedback, setFeedback] = useState('')
+  const autoCheckTimers = useRef(new Map())
 
   useEffect(() => {
     try {
@@ -26,7 +32,13 @@ function App() {
         if (!isWorkspace(parsedWorkspace)) {
           throw new Error('The saved draft has an unexpected format.')
         }
-        setWorkspace(parsedWorkspace)
+        setWorkspace({
+          ...parsedWorkspace,
+          campaigns: parsedWorkspace.campaigns.map((item) => ({
+            ...item,
+            name: item.name.trim() || 'Campaign draft',
+          })),
+        })
         setSaveStatus('Saved on this device')
       } else {
         setSaveStatus('Demo draft')
@@ -38,6 +50,15 @@ function App() {
       setWorkspaceReady(true)
     }
   }, [])
+
+  useEffect(
+    () => () => {
+      for (const timer of autoCheckTimers.current.values()) {
+        window.clearTimeout(timer)
+      }
+    },
+    [],
+  )
 
   useEffect(() => {
     if (!workspaceReady || storageError) return
@@ -56,6 +77,16 @@ function App() {
   const selectedLead = campaign.leads.find((lead) => lead.id === selectedLeadId) || campaign.leads[0] || null
   const selectedResult = validation.results.find((result) => result.leadId === selectedLead?.id) || null
 
+  useEffect(() => {
+    if (!workspaceReady || selectedLeadId) return
+    const firstLead = campaign.leads[0]
+    if (!firstLead) return
+    setSelectedLeadId(firstLead.id)
+    const firstResult = validation.results.find((result) => result.leadId === firstLead.id)
+    const warningStep = getFirstWarningStep(firstResult)
+    if (warningStep >= 0) setActiveTemplateIndex(warningStep)
+  }, [workspaceReady, campaign.id])
+
   function updateActiveCampaign(update) {
     setWorkspace((current) => ({
       ...current,
@@ -66,10 +97,12 @@ function App() {
   }
 
   function createCampaign(name) {
+    const campaignName = name.trim()
+    if (!campaignName) return
     const id = `campaign-${Date.now()}`
     const newCampaign = {
       id,
-      name,
+      name: campaignName,
       isDemo: false,
       headers: [],
       templates: [{ id: `${id}-step-1`, label: 'Step 1', body: '' }],
@@ -98,20 +131,86 @@ function App() {
       ),
     }))
     setFeedback('')
+    scheduleAutoChecks(campaign.id)
   }
 
   function updateCampaignName(name) {
+    const campaignName = name.trim()
+    if (!campaignName) return
     setFeedback('')
-    updateActiveCampaign((current) => ({ ...current, name, lastCheckedAt: null }))
+    updateActiveCampaign((current) => ({ ...current, name: campaignName, lastCheckedAt: null }))
   }
 
   function selectCampaign(campaignId) {
+    const selectedCampaign = workspace.campaigns.find((item) => item.id === campaignId)
+    if (!selectedCampaign) return
+    const firstLead = selectedCampaign.leads[0]
+    const firstResult = validateCampaign(selectedCampaign).results.find(
+      (result) => result.leadId === firstLead?.id,
+    )
+    const warningStep = getFirstWarningStep(firstResult)
     setWorkspace((current) => ({ ...current, activeCampaignId: campaignId }))
-    setSelectedLeadId(null)
-    setActiveTemplateIndex(0)
+    setSelectedLeadId(firstLead?.id || null)
+    setActiveTemplateIndex(warningStep >= 0 ? warningStep : 0)
     setImportError('')
     setPendingImport(null)
     setFeedback('')
+  }
+
+  function duplicateCampaign() {
+    const id = `campaign-${crypto.randomUUID()}`
+    const name = getUniqueCampaignName(`${campaign.name} copy`, workspace.campaigns)
+    const duplicate = {
+      ...campaign,
+      id,
+      name,
+      headers: [...campaign.headers],
+      fieldMappings: { ...(campaign.fieldMappings || {}) },
+      templates: campaign.templates.map((template, index) => ({
+        ...template,
+        id: `${id}-step-${index + 1}`,
+      })),
+      leads: campaign.leads.map((lead, index) => ({
+        ...lead,
+        id: `${id}-lead-${index + 1}`,
+        fields: { ...lead.fields },
+      })),
+      lastCheckedAt: null,
+    }
+    const warningStep = getFirstWarningStep(validateCampaign(duplicate).results[0])
+
+    setWorkspace((current) => ({
+      activeCampaignId: id,
+      campaigns: [...current.campaigns, duplicate],
+    }))
+    setSelectedLeadId(duplicate.leads[0]?.id || null)
+    setActiveTemplateIndex(warningStep >= 0 ? warningStep : 0)
+    setFeedback(`Created ${name} with a copy of this campaign's data.`)
+    return name
+  }
+
+  function deleteCampaign(campaignId) {
+    if (workspace.campaigns.length <= 1) return
+    const nextCampaign = workspace.campaigns.find((item) => item.id !== campaignId)
+    if (!workspace.campaigns.some((item) => item.id === campaignId)) return
+
+    setWorkspace((current) => {
+      const campaigns = current.campaigns.filter((item) => item.id !== campaignId)
+      return {
+        campaigns,
+        activeCampaignId:
+          current.activeCampaignId === campaignId ? campaigns[0].id : current.activeCampaignId,
+      }
+    })
+
+    if (campaign.id === campaignId) {
+      setSelectedLeadId(nextCampaign?.leads[0]?.id || null)
+      const nextResult = nextCampaign ? validateCampaign(nextCampaign).results[0] : null
+      const warningStep = getFirstWarningStep(nextResult)
+      setActiveTemplateIndex(warningStep >= 0 ? warningStep : 0)
+    }
+    setFeedback('Campaign draft deleted from this device.')
+    return campaign.id === campaignId ? nextCampaign?.name : undefined
   }
 
   function addTemplate() {
@@ -166,6 +265,21 @@ function App() {
     if (!pendingImport) return
 
     const imported = pendingImport
+    const targetCampaign = workspace.campaigns.find((item) => item.id === imported.campaignId)
+    if (!targetCampaign) {
+      setPendingImport(null)
+      setImportError('The target campaign no longer exists. Select a campaign and try importing again.')
+      return
+    }
+    const importedCampaign = {
+      ...targetCampaign,
+      headers: imported.headers,
+      leads: imported.leads,
+      fieldMappings: retainFieldMappings(targetCampaign.fieldMappings, imported.headers),
+    }
+    const firstResult = validateCampaign(importedCampaign).results[0]
+    const warningStep = getFirstWarningStep(firstResult)
+
     setWorkspace((current) => ({
       ...current,
       activeCampaignId: imported.campaignId,
@@ -175,7 +289,7 @@ function App() {
               ...item,
               headers: imported.headers,
               leads: imported.leads,
-              fieldMappings: retainFieldMappings(item.fieldMappings, imported.headers),
+              fieldMappings: importedCampaign.fieldMappings,
               isDemo: false,
               lastCheckedAt: null,
             }
@@ -183,9 +297,11 @@ function App() {
       ),
     }))
     setSelectedLeadId(imported.leads[0]?.id || null)
+    setActiveTemplateIndex(warningStep >= 0 ? warningStep : 0)
     setImportError('')
     setPendingImport(null)
     setFeedback(`${imported.leads.length} leads imported from ${imported.fileName}.`)
+    scheduleAutoChecks(imported.campaignId)
   }
 
   function cancelCsvImport() {
@@ -208,6 +324,19 @@ function App() {
       ),
     }))
     setFeedback('Correction saved. Validation results have been updated.')
+  }
+
+  function setLeadsExcluded(leadIds, excluded) {
+    const selectedIds = new Set(leadIds)
+    updateActiveCampaign((current) => ({
+      ...current,
+      lastCheckedAt: null,
+      leads: current.leads.map((lead) =>
+        selectedIds.has(lead.id) ? { ...lead, excluded } : lead,
+      ),
+    }))
+    const count = leadIds.length
+    setFeedback(`${count} selected lead${count === 1 ? '' : 's'} ${excluded ? 'excluded' : 'included'}.`)
   }
 
   function updateTemplateFieldMapping(variableName, header) {
@@ -237,11 +366,68 @@ function App() {
       return
     }
 
+    const timer = autoCheckTimers.current.get(campaign.id)
+    if (timer) {
+      window.clearTimeout(timer)
+      autoCheckTimers.current.delete(campaign.id)
+    }
     updateActiveCampaign((current) => ({
       ...current,
       lastCheckedAt: new Date().toISOString(),
     }))
     setFeedback('Checks updated using the current templates and lead data.')
+  }
+
+  function scheduleAutoChecks(campaignId) {
+    const existingTimer = autoCheckTimers.current.get(campaignId)
+    if (existingTimer) window.clearTimeout(existingTimer)
+
+    const timer = window.setTimeout(() => {
+      autoCheckTimers.current.delete(campaignId)
+      setWorkspace((current) => ({
+        ...current,
+        campaigns: current.campaigns.map((item) =>
+          item.id === campaignId && item.leads.length > 0
+            ? { ...item, lastCheckedAt: new Date().toISOString() }
+            : item,
+        ),
+      }))
+    }, 500)
+    autoCheckTimers.current.set(campaignId, timer)
+  }
+
+  function selectLead(leadId) {
+    setSelectedLeadId(leadId)
+    const result = validation.results.find((item) => item.leadId === leadId)
+    const warningStep = getFirstWarningStep(result)
+    if (warningStep >= 0) setActiveTemplateIndex(warningStep)
+  }
+
+  function insertFirstNameVariable(templateId) {
+    const templateIndex = campaign.templates.findIndex((item) => item.id === templateId)
+    const template = campaign.templates[templateIndex]
+    if (
+      !template ||
+      extractTemplateVariables(template.body).some(
+        (variable) => normalizeFieldName(variable) === 'first_name',
+      )
+    ) return
+
+    updateActiveCampaign((current) => ({
+      ...current,
+      lastCheckedAt: null,
+      templates: current.templates.map((item) =>
+        item.id === templateId
+          ? {
+              ...item,
+              body: `${item.body.trimEnd()}${item.body.trim() ? ' ' : ''}{{first_name}}`,
+            }
+          : item,
+      ),
+    }))
+    setActiveTemplateIndex(templateIndex)
+    setFeedback(`Inserted {{first_name}} into ${template.label}.`)
+    scheduleAutoChecks(campaign.id)
   }
 
   function downloadCsv(csv, filename, successMessage) {
@@ -295,12 +481,15 @@ function App() {
     )
   }
 
+  const canQuickFixDuplicateMessages = canSafelyUseFirstName(campaign)
+
   return (
     <CampaignInspector
       campaign={campaign}
       campaigns={workspace.campaigns}
       summary={validation.summary}
       results={validation.results}
+      templates={campaign.templates}
       selectedLead={selectedLead}
       selectedResult={selectedResult}
       selectedLeadId={selectedLead?.id || null}
@@ -314,6 +503,8 @@ function App() {
       feedback={feedback}
       onCampaignNameChange={updateCampaignName}
       onCampaignSelect={selectCampaign}
+      onDuplicateCampaign={duplicateCampaign}
+      onDeleteCampaign={deleteCampaign}
       onTemplateSelect={setActiveTemplateIndex}
       onTemplateChange={updateTemplate}
       onAddTemplate={addTemplate}
@@ -323,14 +514,49 @@ function App() {
       onCancelCsvImport={cancelCsvImport}
       onExportReadyLeads={exportReadyLeads}
       onExportReviewReport={exportReviewReport}
-      onSelectLead={setSelectedLeadId}
+      onSelectLead={selectLead}
+      onSetLeadsExcluded={setLeadsExcluded}
       onUpdateLeadField={updateLeadField}
       onMapTemplateField={updateTemplateFieldMapping}
+      canQuickFixDuplicateMessages={canQuickFixDuplicateMessages}
+      onFixDuplicateMessage={insertFirstNameVariable}
       onToggleLeadExcluded={toggleLeadExcluded}
       onRunChecks={runChecks}
       onCreateCampaign={createCampaign}
     />
   )
+}
+
+function getFirstWarningStep(result) {
+  return result?.steps.findIndex((step) =>
+    step.issues.some((issue) => issue.severity === 'warning'),
+  ) ?? -1
+}
+
+function getUniqueCampaignName(baseName, campaigns) {
+  const existingNames = new Set(campaigns.map((item) => item.name.trim().toLowerCase()))
+  let name = baseName
+  let suffix = 2
+  while (existingNames.has(name.toLowerCase())) {
+    name = `${baseName} ${suffix}`
+    suffix += 1
+  }
+  return name
+}
+
+function canSafelyUseFirstName(campaign) {
+  const includedLeads = campaign.leads.filter((lead) => !lead.excluded)
+  if (includedLeads.length < 2) return false
+
+  const firstNameSource = campaign.fieldMappings?.first_name || 'first_name'
+  const availableHeaders = Object.fromEntries(campaign.headers.map((header) => [header, true]))
+  if (!findFieldKey(availableHeaders, firstNameSource)) return false
+
+  const values = includedLeads.map((lead) => {
+    const key = findFieldKey(lead.fields || {}, firstNameSource)
+    return key ? String(lead.fields[key] || '').trim().toLowerCase() : ''
+  })
+  return values.every(Boolean) && new Set(values).size === values.length
 }
 
 function retainFieldMappings(fieldMappings, headers) {
