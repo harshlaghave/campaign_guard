@@ -1,4 +1,6 @@
-first_name,company_name,job_title,email
-Rahul,Acme,Founder,rahul@example.com
-Priya,,Sales Manager,priya@example.com
-Amit,TechNova,CTO,amit@example.com
+first_name,last_name,company_name,job_title,focus_area,email
+Aarav,Menon,Cedar & Finch,VP of Engineering,developer productivity,aarav.menon@example.com
+Priya,Sharma,,Engineering Director,platform reliability,priya.sharma@example.com
+Leila,Haddad,Northstar Bio,Chief Technology Officer,research infrastructure,leila.haddad@example.com
+Nikhil,Rao,Fieldnotes,Head of Product Engineering,shipping customer feedback,nikhil.rao@example.com
+Mara,Kovács,Lumen Freight,Engineering Manager,modernizing dispatch tools,mara.kovacs@example.com

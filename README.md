@@ -27,17 +27,31 @@ npm run build
 npm run preview
 ```
 
-## Milestone 1
+## Current workbench
+
+The campaign review workbench currently includes:
+
+- Editable campaign drafts saved in browser local storage
+- Multiple editable message steps with template-variable checks
+- CSV upload and a downloadable sample list
+- Download of ready, non-excluded leads as CSV
+- Per-lead personalized message previews
+- Missing-field, invalid-email, malformed-variable, and exact-duplicate checks
+- Inline company-name correction and reversible lead exclusion
+- A compact responsive review layout with a scrollable lead table
+
+The sample campaign is clearly marked as demo data. All processing happens in the browser; the app does not send messages or connect to a sales platform.
+CSV exports use corrected values and include only leads with no validation errors or warnings; excluded leads are omitted.
+
+## Initial milestone
 
 The first milestone includes:
 
 - React and Vite project setup
 - Tailwind CSS styling
-- Responsive dashboard navigation
-- Campaign dashboard
-- Campaign creation dialog
-- Placeholder campaign inspector and validation report pages
+- CampaignGuard wordmark and responsive application shell
+- Campaign review workbench
 - Sample prospect CSV
-- GitHub Actions build workflow
+- GitHub Actions workflow for validation tests and production builds
 
-Data in the dashboard is intentionally local sample state. Persistence and validation are planned for later milestones.
+Run the focused validation tests with `npm test`.
