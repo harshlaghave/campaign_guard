@@ -163,6 +163,42 @@ function addDuplicateWarnings(results, templates) {
   }
 }
 
+function addDuplicateEmailWarnings(results, leads) {
+  const leadById = new Map(leads.map((lead) => [lead.id, lead]))
+  const groups = new Map()
+
+  for (const result of results) {
+    if (result.excluded) continue
+    const lead = leadById.get(result.leadId)
+    if (!lead) continue
+    const emailKey = findFieldKey(lead.fields || {}, 'email')
+    const email = emailKey ? String(lead.fields[emailKey] || '').trim().toLowerCase() : ''
+    if (!email) continue
+
+    const group = groups.get(email) || []
+    group.push({ lead, result, emailKey })
+    groups.set(email, group)
+  }
+
+  for (const group of groups.values()) {
+    if (group.length < 2) continue
+    for (const entry of group) {
+      const otherNames = group
+        .filter((other) => other.lead.id !== entry.lead.id)
+        .map(({ lead }) => {
+          const company = getLeadCompany(lead)
+          return company ? `${getLeadName(lead)} (${company})` : getLeadName(lead)
+        })
+      entry.result.steps[0]?.issues.push({
+        severity: 'warning',
+        type: 'DUPLICATE_EMAIL',
+        field: entry.emailKey,
+        message: `This email address is also used by ${otherNames.join(', ')}.`,
+      })
+    }
+  }
+}
+
 export function validateCampaign(campaign) {
   const leads = campaign?.leads || []
   const templates = campaign?.templates || []
@@ -198,6 +234,7 @@ export function validateCampaign(campaign) {
   })
 
   addDuplicateWarnings(results, templates)
+  addDuplicateEmailWarnings(results, leads)
 
   const includedResults = results.filter((result) => !result.excluded)
   const errors = includedResults.filter((result) =>

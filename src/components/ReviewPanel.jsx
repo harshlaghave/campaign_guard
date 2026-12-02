@@ -83,10 +83,25 @@ function ReviewPanel({
                 Without a company name, this message would start with an incomplete personalization.
               </p>
             )}
+            {allWarnings.length > 0 && (
+              <ul className="mt-2 space-y-1 border-t border-[#f0e2dd] pt-2">
+                {allWarnings.map((issue, index) => (
+                  <li key={`${issue.type}-${index}`} className="text-[11px] leading-[1.55] text-[#755e3f]">
+                    {issue.message}
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         ) : allWarnings.length ? (
-          <div className="mt-4 border-l-2 border-[#b68a4b] bg-[#fbf8f1] px-3 py-2.5 text-[11px] leading-[1.55] text-[#755e3f]">
-            {allWarnings[0].message}
+          <div className="mt-4 border-l-2 border-[#b68a4b] bg-[#fbf8f1] px-3 py-2.5">
+            <ul className="space-y-1">
+              {allWarnings.map((issue, index) => (
+                <li key={`${issue.type}-${index}`} className="text-[11px] leading-[1.55] text-[#755e3f]">
+                  {issue.message}
+                </li>
+              ))}
+            </ul>
           </div>
         ) : (
           <div className="mt-4 border-l-2 border-[#62866a] bg-[#f3f7f2] px-3 py-2.5 text-[11px] leading-[1.55] text-[#4c6b51]">

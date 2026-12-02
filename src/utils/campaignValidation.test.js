@@ -71,6 +71,27 @@ test('excludes a lead from counts without removing the imported record', () => {
   assert.ok(campaign.leads.includes(priya))
 })
 
+test('flags duplicate emails without case sensitivity and ignores excluded leads', () => {
+  const campaign = createCampaign()
+  campaign.leads[2].fields.email = '  AARAV.MENON@EXAMPLE.COM '
+
+  const duplicatedValidation = validateCampaign(campaign)
+  const aarav = duplicatedValidation.results.find((result) => result.leadId === 'demo-lead-1')
+  const leila = duplicatedValidation.results.find((result) => result.leadId === 'demo-lead-3')
+  const aaravWarning = aarav.steps[0].issues.find((issue) => issue.type === 'DUPLICATE_EMAIL')
+
+  assert.equal(duplicatedValidation.summary.warnings, 2)
+  assert.match(aaravWarning.message, /Leila Haddad \(Northstar Bio\)/)
+  assert.ok(leila.steps[0].issues.some((issue) => issue.type === 'DUPLICATE_EMAIL'))
+
+  campaign.leads[2].excluded = true
+  const excludedValidation = validateCampaign(campaign)
+  const remainingAarav = excludedValidation.results.find((result) => result.leadId === 'demo-lead-1')
+
+  assert.equal(excludedValidation.summary.warnings, 0)
+  assert.ok(!remainingAarav.steps[0].issues.some((issue) => issue.type === 'DUPLICATE_EMAIL'))
+})
+
 test('flags unknown and malformed template variables', () => {
   const unknownCampaign = createCampaign()
   unknownCampaign.templates[0].body = 'Hello {{first_name}}, from {{territory}}.'
@@ -119,6 +140,7 @@ test('flags empty steps, invalid email, and exact duplicate messages', () => {
   assert.ok(firstResult.steps[0].issues.some((issue) => issue.type === 'EMPTY_TEMPLATE'))
   assert.ok(firstResult.steps[0].issues.some((issue) => issue.type === 'INVALID_EMAIL'))
   assert.ok(secondResult.steps[0].issues.some((issue) => issue.type === 'MISSING_EMAIL'))
+  assert.ok(!secondResult.steps[0].issues.some((issue) => issue.type === 'DUPLICATE_EMAIL'))
   assert.ok(firstResult.steps[1].issues.some((issue) => issue.type === 'DUPLICATE_MESSAGE'))
   assert.ok(secondResult.steps[1].issues.some((issue) => issue.type === 'DUPLICATE_MESSAGE'))
 })
