@@ -8,10 +8,10 @@ function BrandLogo({ compact = false }) {
         className="h-10 w-10 shrink-0"
       />
       <div className="min-w-0">
-        <p className="truncate text-[15px] font-semibold tracking-[-0.035em] text-[#0F172A]">
+        <p className="truncate text-lg font-semibold tracking-[-0.035em] text-slate-900">
           CampaignGuard
         </p>
-        {!compact && <p className="mt-0.5 text-[11px] text-[#475569]">Message quality checks</p>}
+        {!compact && <p className="mt-0.5 text-[13px] text-slate-600">Message quality checks</p>}
       </div>
     </div>
   )

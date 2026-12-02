@@ -226,7 +226,7 @@ function CampaignInspector({
                 aria-controls="campaign-switcher-list"
                 onClick={() => setCampaignMenuOpen((isOpen) => !isOpen)}
                 title={getCampaignDisplayName(campaign.name)}
-                className="flex min-h-9 max-w-[280px] min-w-0 items-center gap-1 rounded px-2 py-1 text-left text-[12px] font-medium text-slate-900 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-[#14532D]"
+                className="flex min-h-10 max-w-[280px] min-w-0 items-center gap-1 rounded px-2 py-1 text-left text-lg font-semibold text-slate-900 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-[#14532D]"
               >
                 <span className="max-w-[240px] truncate whitespace-nowrap">
                   {getCampaignDisplayName(campaign.name)}
@@ -253,7 +253,7 @@ function CampaignInspector({
                         value={campaignSearch}
                         onChange={(event) => setCampaignSearch(event.target.value)}
                         placeholder="Search campaigns"
-                        className="min-h-9 w-full rounded-lg border border-slate-200 bg-white pl-8 pr-2.5 text-xs text-slate-700 outline-none placeholder:text-slate-400 focus:border-[#14532D] focus:ring-2 focus:ring-emerald-900/10"
+                        className="min-h-10 w-full rounded-lg border border-slate-200 bg-white pl-8 pr-2.5 text-sm text-slate-800 outline-none placeholder:text-slate-500 focus:border-[#14532D] focus:ring-2 focus:ring-emerald-900/10"
                       />
                     </label>
                   )}
@@ -282,10 +282,10 @@ function CampaignInspector({
                             }`}
                           >
                             <span className="min-w-0 flex-1">
-                              <span className="block truncate text-[13px] font-medium">
+                              <span className="block truncate text-sm font-medium">
                                 {getCampaignDisplayName(item.name)}
                               </span>
-                              <span className="mt-0.5 block text-xs text-slate-400">
+                              <span className="mt-0.5 block text-xs text-slate-500">
                                 {leadCount} {leadCount === 1 ? 'lead' : 'leads'} · {stepCount}{' '}
                                 {stepCount === 1 ? 'step' : 'steps'}
                               </span>
@@ -295,7 +295,7 @@ function CampaignInspector({
                         )
                       })
                     ) : (
-                      <p className="px-2.5 py-4 text-center text-xs text-slate-400">
+                      <p className="px-2.5 py-4 text-center text-[13px] text-slate-600">
                         No campaigns match that search.
                       </p>
                     )}
@@ -307,7 +307,7 @@ function CampaignInspector({
                         closeCampaignMenu()
                         setNewCampaignOpen(true)
                       }}
-                      className="flex min-h-9 w-full items-center gap-2 rounded-lg px-2.5 text-left text-[13px] font-medium text-[#14532D] transition hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-[#14532D]"
+                      className="flex min-h-10 w-full items-center gap-2 rounded-lg px-2.5 text-left text-sm font-medium text-[#14532D] transition hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-[#14532D]"
                     >
                       <CirclePlus size={15} aria-hidden="true" />
                       Create new draft
@@ -322,7 +322,7 @@ function CampaignInspector({
           <div className="flex items-center justify-between gap-2 sm:justify-end">
             <p
               aria-live="polite"
-              className={`mr-auto max-w-[150px] truncate text-[10px] sm:mr-1 sm:max-w-none ${
+              className={`mr-auto max-w-[150px] truncate text-xs sm:mr-1 sm:max-w-none ${
                 storageError ? 'text-[#B91C1C]' : 'text-[#475569]'
               }`}
             >
@@ -344,7 +344,7 @@ function CampaignInspector({
                     const name = onDuplicateCampaign()
                     if (name) setCampaignNameDraft(name)
                   }}
-                  className="flex min-h-9 w-full items-center gap-2 px-3 text-left text-[11px] text-[#475569] hover:bg-[#F1F5F9] focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#14532D]"
+                  className="flex min-h-10 w-full items-center gap-2 px-3 text-left text-sm text-slate-700 hover:bg-[#F1F5F9] focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#14532D]"
                 >
                   <Copy size={13} aria-hidden="true" />
                   Duplicate campaign
@@ -357,7 +357,7 @@ function CampaignInspector({
                     campaignActionsRef.current.open = false
                     setDeleteCampaignOpen(true)
                   }}
-                  className="flex min-h-9 w-full items-center gap-2 px-3 text-left text-[11px] text-[#B91C1C] hover:bg-[#FEF2F2] focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#14532D] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="flex min-h-10 w-full items-center gap-2 px-3 text-left text-sm text-[#B91C1C] hover:bg-[#FEF2F2] focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#14532D] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <Trash2 size={13} aria-hidden="true" />
                   Delete campaign
@@ -367,7 +367,7 @@ function CampaignInspector({
             <button
               type="button"
               onClick={handleRunChecks}
-              className="inline-flex min-h-9 items-center gap-1.5 rounded bg-[#14532D] px-2.5 text-[11px] font-semibold text-white transition hover:bg-[#166534] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14532D] sm:px-3.5 sm:text-[12px]"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded bg-[#14532D] px-3 text-sm font-semibold text-white transition hover:bg-[#166534] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14532D] sm:px-3.5"
             >
               <Play size={13} aria-hidden="true" />
               <span className="hidden min-[360px]:inline">Run checks</span>
@@ -376,7 +376,7 @@ function CampaignInspector({
           </div>
         </div>
         {storageError && (
-          <p role="alert" className="mx-auto max-w-[1480px] px-4 pb-2 text-[11px] text-[#B91C1C] sm:px-7 lg:px-8">
+          <p role="alert" className="mx-auto max-w-[1480px] px-4 pb-2 text-[13px] text-[#B91C1C] sm:px-7 lg:px-8">
             {storageError}
           </p>
         )}
@@ -386,7 +386,7 @@ function CampaignInspector({
 
       <main className="mx-auto max-w-[1480px] px-4 py-5 sm:px-7 sm:py-7 lg:px-8">
         {feedback && (
-          <p role="status" aria-live="polite" className="mb-4 text-[11px] text-[#15803D]">
+          <p role="status" aria-live="polite" className="mb-4 text-[13px] text-[#15803D]">
             {feedback}
           </p>
         )}
@@ -400,9 +400,9 @@ function CampaignInspector({
                 title="Campaign"
                 description="Name this check and shape the messages before reviewing your leads."
               />
-              <div className="mt-4 grid gap-3 border-y border-[#E2E8F0] py-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+              <div className="mt-4 grid gap-4 border-y border-[#E2E8F0] py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
                 <div className="min-w-0">
-                  <label htmlFor="campaign-name" className="mb-1.5 block text-[10px] font-medium text-[#475569]">
+                  <label htmlFor="campaign-name" className="mb-1.5 block text-[13px] font-medium text-slate-600">
                     Campaign name
                   </label>
                   <input
@@ -419,10 +419,10 @@ function CampaignInspector({
                       }
                     }}
                     required
-                    className="min-h-9 w-full border-b border-[#E2E8F0] bg-transparent py-1 text-[13px] font-medium text-[#0F172A] outline-none focus:border-[#14532D] sm:max-w-[420px]"
+                    className="min-h-10 w-full border-b border-[#E2E8F0] bg-transparent py-1 text-[15px] leading-relaxed font-medium text-slate-900 outline-none focus:border-[#14532D] sm:max-w-[420px]"
                   />
                 </div>
-                <span className="w-fit rounded-sm border border-[#E2E8F0] px-1.5 py-1 font-mono text-[9px] uppercase tracking-[0.07em] text-[#475569]">
+                <span className="w-fit rounded-sm border border-[#E2E8F0] px-2 py-1 font-mono text-xs font-medium uppercase tracking-wider text-slate-600">
                   {campaign.isDemo ? 'Demo data' : 'Local draft'}
                 </span>
               </div>
@@ -439,7 +439,7 @@ function CampaignInspector({
                 <button
                   type="button"
                   onClick={onAddTemplate}
-                  className="inline-flex min-h-8 items-center gap-1 rounded px-2 text-[11px] font-medium text-[#14532D] hover:bg-[#ECFDF5] focus-visible:outline-2 focus-visible:outline-[#14532D]"
+                  className="inline-flex min-h-9 items-center gap-1 rounded px-2 text-[13px] font-medium text-[#14532D] hover:bg-[#ECFDF5] focus-visible:outline-2 focus-visible:outline-[#14532D]"
                 >
                   <CirclePlus size={14} aria-hidden="true" />
                   Add step
@@ -458,7 +458,7 @@ function CampaignInspector({
                         aria-label={`${template.label}${stepWarnings[index] ? ', has warnings' : ''}`}
                         title={stepWarnings[index] ? `${template.label} has warnings` : template.label}
                         onClick={() => onTemplateSelect(index)}
-                        className={`min-h-9 shrink-0 border-b-2 px-2 text-[11px] focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#14532D] ${
+                        className={`min-h-10 shrink-0 border-b-2 px-2.5 text-[13px] focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#14532D] ${
                           index === activeTemplateIndex
                             ? 'border-[#14532D] font-semibold text-[#14532D]'
                             : 'border-transparent text-[#475569] hover:text-[#475569]'
@@ -498,10 +498,10 @@ function CampaignInspector({
                       onChange={(event) => onTemplateChange(activeTemplate.id, event.target.value)}
                       placeholder="Write the message you plan to send. Personalize it with {{first_name}} or another CSV column."
                       rows={5}
-                      className="min-h-[132px] w-full resize-y rounded-none border-0 bg-transparent p-0 text-[12px] leading-[1.7] text-[#0F172A] outline-none placeholder:text-[#94A3B8] focus:ring-0"
+                      className="min-h-[150px] w-full resize-y rounded-none border-0 bg-transparent p-0 text-[15px] leading-relaxed text-slate-900 outline-none placeholder:text-slate-500 focus:ring-0"
                     />
                     <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-[#E2E8F0] pt-2">
-                      <span className="font-mono text-[10px] tabular-nums text-[#475569]">
+                      <span className="font-mono text-[13px] tabular-nums text-slate-600">
                         {activeTemplate.body.length} characters
                       </span>
                     </div>
@@ -513,20 +513,20 @@ function CampaignInspector({
                             type="button"
                             onClick={() => insertTemplateVariable(header)}
                             title={`Insert {{${header}}} at the cursor`}
-                            className="min-h-7 rounded border border-[#E2E8F0] bg-[#F1F5F9] px-2 font-mono text-[10px] text-[#14532D] hover:border-[#BBF7D0] hover:bg-[#ECFDF5] focus-visible:outline-2 focus-visible:outline-[#14532D]"
+                            className="min-h-8 rounded border border-[#E2E8F0] bg-[#F1F5F9] px-2.5 py-1 font-mono text-[13px] text-[#14532D] hover:border-[#BBF7D0] hover:bg-[#ECFDF5] focus-visible:outline-2 focus-visible:outline-[#14532D]"
                           >
                             + {'{{'}{header}{'}}'}
                           </button>
                         ))}
                       </div>
                     ) : (
-                      <p className="mt-2 text-[10px] text-[#475569]">
+                      <p className="mt-2 text-[13px] text-slate-600">
                         Upload a CSV to add clickable personalization fields.
                       </p>
                     )}
                   </div>
                 ) : (
-                  <p className="px-4 py-5 text-[12px] text-[#475569]">Add a message step to continue.</p>
+                  <p className="px-4 py-5 text-[13px] text-slate-600">Add a message step to continue.</p>
                 )}
               </div>
             </section>
@@ -534,11 +534,11 @@ function CampaignInspector({
             <section id="lead-list" aria-labelledby="lead-list-heading" className="scroll-mt-32">
               <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#E2E8F0] pb-3">
                 <div>
-                  <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-[#475569]">02 / PROSPECTS</p>
-                  <h2 id="lead-list-heading" className="mt-1 text-[14px] font-semibold tracking-[-0.02em] text-[#0F172A]">
-                    Lead list <span className="ml-1 font-mono text-[11px] font-normal text-[#475569]">{summary.total}</span>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">02 / PROSPECTS</p>
+                  <h2 id="lead-list-heading" className="mt-1 text-lg font-semibold tracking-[-0.02em] text-slate-900">
+                    Lead list <span className="ml-1 font-mono text-xs font-normal text-slate-600">{summary.total}</span>
                   </h2>
-                  <p className="mt-1 text-[11px] text-[#475569]">
+                  <p className="mt-1 text-[13px] text-slate-600">
                     {campaign.isDemo ? 'Example records, not real prospects.' : `${summary.included} included · ${summary.excluded} excluded`}
                   </p>
                 </div>
@@ -546,7 +546,7 @@ function CampaignInspector({
                   <a
                     href="/sample-prospects.csv"
                     download="campaignguard-sample-prospects.csv"
-                    className="text-[10px] font-medium text-[#475569] underline decoration-[#E2E8F0] underline-offset-2 hover:text-[#14532D] focus-visible:outline-2 focus-visible:outline-[#14532D]"
+                    className="text-[13px] font-medium text-slate-700 underline decoration-[#E2E8F0] underline-offset-2 hover:text-[#14532D] focus-visible:outline-2 focus-visible:outline-[#14532D]"
                   >
                     Download sample CSV
                   </a>
@@ -555,7 +555,7 @@ function CampaignInspector({
                     onClick={onExportReadyLeads}
                     disabled={summary.ready === 0}
                     title="Only leads with no validation errors or warnings are included. Excluded leads are omitted."
-                    className="inline-flex min-h-8 items-center gap-1.5 rounded border border-[#E2E8F0] bg-white px-2.5 text-[10px] font-medium text-[#475569] hover:bg-[#F1F5F9] focus-visible:outline-2 focus-visible:outline-[#14532D] disabled:cursor-not-allowed disabled:opacity-50"
+                    className="inline-flex min-h-9 items-center gap-1.5 rounded border border-[#E2E8F0] bg-white px-3 text-[13px] font-medium text-slate-700 hover:bg-[#F1F5F9] focus-visible:outline-2 focus-visible:outline-[#14532D] disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <Download size={13} aria-hidden="true" />
                     {summary.ready === 0 ? 'No ready leads' : `Download ready leads (${summary.ready})`}
@@ -565,7 +565,7 @@ function CampaignInspector({
                     onClick={onExportReviewReport}
                     disabled={summary.total === 0}
                     title="Includes every lead, including excluded leads, with current validation status and issue details."
-                    className="inline-flex min-h-8 items-center gap-1.5 rounded border border-[#E2E8F0] bg-white px-2.5 text-[10px] font-medium text-[#475569] hover:bg-[#F1F5F9] focus-visible:outline-2 focus-visible:outline-[#14532D] disabled:cursor-not-allowed disabled:opacity-50"
+                    className="inline-flex min-h-9 items-center gap-1.5 rounded border border-[#E2E8F0] bg-white px-3 text-[13px] font-medium text-slate-700 hover:bg-[#F1F5F9] focus-visible:outline-2 focus-visible:outline-[#14532D] disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <Download size={13} aria-hidden="true" />
                     Download review report ({summary.total})
@@ -582,7 +582,7 @@ function CampaignInspector({
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
                     disabled={importing}
-                    className="inline-flex min-h-8 items-center gap-1.5 rounded border border-[#E2E8F0] bg-white px-2.5 text-[10px] font-medium text-[#475569] hover:bg-[#F1F5F9] focus-visible:outline-2 focus-visible:outline-[#14532D] disabled:cursor-wait disabled:opacity-60"
+                    className="inline-flex min-h-9 items-center gap-1.5 rounded border border-[#E2E8F0] bg-white px-3 text-[13px] font-medium text-slate-700 hover:bg-[#F1F5F9] focus-visible:outline-2 focus-visible:outline-[#14532D] disabled:cursor-wait disabled:opacity-60"
                   >
                     {importing ? (
                       <LoaderCircle size={13} className="animate-spin" aria-hidden="true" />
@@ -596,12 +596,12 @@ function CampaignInspector({
 
               {importError && (
                 <div role="alert" className="mt-3 border-l-2 border-[#FECACA] bg-[#FEF2F2] px-3 py-2.5">
-                  <p className="text-[11px] font-semibold text-[#B91C1C]">CSV could not be imported</p>
-                  <p className="mt-1 text-[11px] leading-[1.5] text-[#B91C1C]">{importError}</p>
+                  <p className="text-[13px] font-semibold text-[#B91C1C]">CSV could not be imported</p>
+                  <p className="mt-1 text-[13px] leading-relaxed text-[#B91C1C]">{importError}</p>
                 </div>
               )}
               {exportError && (
-                <p role="alert" className="mt-3 border-l-2 border-[#FECACA] bg-[#FEF2F2] px-3 py-2.5 text-[11px] text-[#B91C1C]">
+                <p role="alert" className="mt-3 border-l-2 border-[#FECACA] bg-[#FEF2F2] px-3 py-2.5 text-[13px] text-[#B91C1C]">
                   {exportError}
                 </p>
               )}
@@ -623,15 +623,15 @@ function CampaignInspector({
             <section aria-label="Validation summary" className="border-y border-[#E2E8F0] bg-white">
               <div className="flex items-center justify-between gap-3 border-b border-[#E2E8F0] px-4 py-3 sm:px-5">
                 <div>
-                  <h2 className="text-[12px] font-semibold text-[#0F172A]">Validation summary</h2>
-                  <p className="mt-0.5 text-[10px] text-[#475569]">
+                  <h2 className="text-base font-semibold text-slate-900">Validation summary</h2>
+                  <p className="mt-0.5 text-[13px] text-slate-600">
                     {summary.total === 0
                       ? 'Import a lead list to see validation results.'
                       : 'Based on current message steps and lead fields'}
                   </p>
                 </div>
                 {campaign.lastCheckedAt && (
-                  <span className="inline-flex items-center gap-1 text-[10px] text-[#15803D]">
+                  <span className="inline-flex items-center gap-1 text-xs font-medium text-[#15803D]">
                     <Check size={12} aria-hidden="true" />
                     Checked
                   </span>
@@ -644,7 +644,7 @@ function CampaignInspector({
                 <SummaryCount value={summary.warnings} label="Warnings" tone="warning" />
               </div>
               {summary.excluded > 0 && (
-                <p className="border-t border-[#E2E8F0] px-4 py-2 text-[10px] text-[#475569] sm:px-5">
+                <p className="border-t border-[#E2E8F0] px-4 py-2 text-[13px] text-slate-600 sm:px-5">
                   {summary.excluded} excluded
                 </p>
               )}
@@ -686,10 +686,10 @@ function CampaignInspector({
             aria-labelledby="new-campaign-title"
             className="w-full max-w-[400px] border border-[#E2E8F0] bg-white p-5 shadow-[0_12px_48px_rgba(32,37,34,0.16)] sm:p-6"
           >
-            <h2 id="new-campaign-title" className="text-[15px] font-semibold text-[#0F172A]">Start a new draft</h2>
-            <p className="mt-1 text-[11px] leading-5 text-[#475569]">Your current draft will remain unchanged.</p>
+            <h2 id="new-campaign-title" className="text-lg font-semibold text-slate-900">Start a new draft</h2>
+            <p className="mt-1 text-[13px] leading-relaxed text-slate-600">Your current draft will remain unchanged.</p>
             <form onSubmit={handleCreateCampaign} className="mt-4">
-              <label htmlFor="new-campaign-name" className="text-[11px] font-medium text-[#475569]">
+              <label htmlFor="new-campaign-name" className="text-[13px] font-medium text-slate-600">
                 Campaign name
               </label>
               <input
@@ -700,20 +700,20 @@ function CampaignInspector({
                 value={newCampaignName}
                 onChange={(event) => setNewCampaignName(event.target.value)}
                 placeholder="e.g. Product team outreach"
-                className="mt-1.5 min-h-10 w-full border border-[#E2E8F0] px-2.5 text-[12px] outline-none focus:border-[#166534] focus:ring-2 focus:ring-[#ECFDF5]"
+                className="mt-1.5 min-h-11 w-full border border-[#E2E8F0] px-2.5 text-[15px] leading-relaxed text-slate-900 outline-none focus:border-[#166534] focus:ring-2 focus:ring-[#ECFDF5]"
               />
               <div className="mt-5 flex justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setNewCampaignOpen(false)}
-                  className="min-h-9 px-3 text-[11px] font-medium text-[#475569] hover:bg-[#F1F5F9]"
+                  className="min-h-10 px-3 text-sm font-medium text-slate-700 hover:bg-[#F1F5F9]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={!newCampaignName.trim()}
-                  className="min-h-9 bg-[#14532D] px-3 text-[11px] font-semibold text-white hover:bg-[#166534] disabled:opacity-50"
+                  className="min-h-10 bg-[#14532D] px-3 text-sm font-semibold text-white hover:bg-[#166534] disabled:opacity-50"
                 >
                   Create draft
                 </button>
@@ -741,10 +741,10 @@ function CampaignInspector({
               if (event.key === 'Escape') setDeleteCampaignOpen(false)
             }}
           >
-            <h2 id="delete-campaign-title" className="text-[15px] font-semibold text-[#0F172A]">
+            <h2 id="delete-campaign-title" className="text-lg font-semibold text-slate-900">
               Delete campaign draft?
             </h2>
-            <p id="delete-campaign-description" className="mt-2 text-[11px] leading-5 text-[#475569]">
+            <p id="delete-campaign-description" className="mt-2 text-[13px] leading-relaxed text-slate-600">
               <strong>{campaign.name}</strong> and its local lead list will be removed from this device. This cannot be undone.
             </p>
             <div className="mt-5 flex justify-end gap-2">
@@ -752,7 +752,7 @@ function CampaignInspector({
                 type="button"
                 autoFocus
                 onClick={() => setDeleteCampaignOpen(false)}
-                className="min-h-9 border border-[#E2E8F0] px-3 text-[11px] font-medium text-[#475569] hover:bg-[#F1F5F9] focus-visible:outline-2 focus-visible:outline-[#14532D]"
+                className="min-h-10 border border-[#E2E8F0] px-3 text-sm font-medium text-slate-700 hover:bg-[#F1F5F9] focus-visible:outline-2 focus-visible:outline-[#14532D]"
               >
                 Keep campaign
               </button>
@@ -764,7 +764,7 @@ function CampaignInspector({
                   setDeleteCampaignOpen(false)
                 }}
                 disabled={campaigns.length <= 1}
-                className="min-h-9 bg-[#B91C1C] px-3 text-[11px] font-semibold text-white hover:bg-[#B91C1C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B91C1C] disabled:cursor-not-allowed disabled:opacity-50"
+                className="min-h-10 bg-[#B91C1C] px-3 text-sm font-semibold text-white hover:bg-[#B91C1C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B91C1C] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Delete draft
               </button>
@@ -792,24 +792,24 @@ function CampaignInspector({
             }}
           >
             <div className="border-b border-[#E2E8F0] px-4 py-4 sm:px-5">
-              <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-[#475569]">CSV IMPORT</p>
-              <h2 id="csv-preview-title" className="mt-1 text-[15px] font-semibold text-[#0F172A]">
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">CSV IMPORT</p>
+              <h2 id="csv-preview-title" className="mt-1 text-lg font-semibold text-slate-900">
                 Review lead list
               </h2>
-              <p id="csv-preview-description" className="mt-1 break-all text-[11px] text-[#475569]">
+              <p id="csv-preview-description" className="mt-1 break-all text-[13px] text-slate-600">
                 {pendingImport.fileName} · {pendingImport.leads.length} leads · {pendingImport.headers.length} columns
               </p>
             </div>
 
             <div className="px-4 py-4 sm:px-5">
-              <p className="border-l-2 border-[#FDE68A] bg-[#FFFBEB] px-3 py-2 text-[11px] leading-[1.6] text-[#B45309]">
+              <p className="border-l-2 border-[#FDE68A] bg-[#FFFBEB] px-3 py-2 text-[13px] leading-relaxed text-[#B45309]">
                 This will replace the lead list for <strong>{importTargetCampaign?.name || 'this campaign'}</strong>.
                 The current list and its field mappings will stay as they are until you confirm.
               </p>
 
               <div className="mt-4 max-h-[280px] overflow-auto border border-[#E2E8F0]">
-                <table className="min-w-full border-collapse text-left text-[10px]">
-                  <thead className="sticky top-0 bg-[#F1F5F9] text-[#475569]">
+                <table className="min-w-full border-collapse text-left text-[13px]">
+                  <thead className="sticky top-0 bg-[#F1F5F9] text-xs font-semibold text-slate-500">
                     <tr>
                       {pendingImport.headers.map((header) => (
                         <th
@@ -843,7 +843,7 @@ function CampaignInspector({
                   </tbody>
                 </table>
               </div>
-              <p className="mt-2 text-[10px] text-[#475569]">
+              <p className="mt-2 text-[13px] text-slate-600">
                 Showing {Math.min(5, pendingImport.leads.length)} of {pendingImport.leads.length} leads.
               </p>
             </div>
@@ -853,14 +853,14 @@ function CampaignInspector({
                 type="button"
                 autoFocus
                 onClick={onCancelCsvImport}
-                className="min-h-9 border border-[#E2E8F0] px-3 text-[11px] font-medium text-[#475569] hover:bg-[#F1F5F9] focus-visible:outline-2 focus-visible:outline-[#14532D]"
+                className="min-h-10 border border-[#E2E8F0] px-3 text-sm font-medium text-slate-700 hover:bg-[#F1F5F9] focus-visible:outline-2 focus-visible:outline-[#14532D]"
               >
                 Cancel import
               </button>
               <button
                 type="button"
                 onClick={onConfirmCsvImport}
-                className="min-h-9 bg-[#14532D] px-3 text-[11px] font-semibold text-white hover:bg-[#166534] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14532D]"
+                className="min-h-10 bg-[#14532D] px-3 text-sm font-semibold text-white hover:bg-[#166534] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14532D]"
               >
                 {importTargetCampaign?.leads.length ? 'Replace lead list' : 'Import lead list'}
               </button>
@@ -897,7 +897,7 @@ function CampaignStatus({ summary, checked }) {
       : 'bg-[#F1F5F9] text-[#475569]'
 
   return (
-    <span className={`shrink-0 rounded-sm px-1.5 py-0.5 text-[9px] font-medium ${style}`}>
+    <span className={`shrink-0 rounded-sm px-2 py-1 text-xs font-medium ${style}`}>
       {status}
     </span>
   )
@@ -906,9 +906,9 @@ function CampaignStatus({ summary, checked }) {
 function SectionHeading({ id, eyebrow, title, description }) {
   return (
     <div>
-      <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-[#475569]">{eyebrow}</p>
-      <h2 id={id} className="mt-1 text-[14px] font-semibold tracking-[-0.02em] text-[#0F172A]">{title}</h2>
-      {description && <p className="mt-1 text-[11px] leading-5 text-[#475569]">{description}</p>}
+      <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">{eyebrow}</p>
+      <h2 id={id} className="mt-1 text-lg font-semibold tracking-[-0.02em] text-slate-900">{title}</h2>
+      {description && <p className="mt-1 text-[13px] leading-relaxed text-slate-600">{description}</p>}
     </div>
   )
 }
@@ -925,7 +925,7 @@ function SummaryCount({ value, label, tone }) {
   return (
     <div className="px-2 py-3 text-center">
       <p className={`font-mono text-[17px] font-medium tabular-nums ${valueStyle}`}>{value}</p>
-      <p className="mt-0.5 text-[9px] leading-4 text-[#475569]">{label}</p>
+      <p className="mt-0.5 text-xs leading-5 text-slate-600">{label}</p>
     </div>
   )
 }

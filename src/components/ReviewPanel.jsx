@@ -41,8 +41,8 @@ function ReviewPanel({
       <section id="review" aria-labelledby="review-heading" className="scroll-mt-24">
         <PanelHeading title="Review" meta="Inspection" />
         <div className="px-4 py-8 text-center">
-          <p className="text-[13px] font-medium text-[#0F172A]">Select a lead to inspect.</p>
-          <p className="mt-1 text-[12px] text-[#475569]">Preview and findings will appear here.</p>
+          <p className="text-sm font-medium text-slate-900">Select a lead to inspect.</p>
+          <p className="mt-1 text-[13px] text-slate-600">Preview and findings will appear here.</p>
         </div>
       </section>
     )
@@ -81,42 +81,42 @@ function ReviewPanel({
       <div className="px-4 py-4 sm:px-5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h3 className="truncate text-[14px] font-semibold text-[#0F172A]">{getLeadName(lead)}</h3>
-            <p className="mt-0.5 truncate text-[11px] text-[#475569]">{getLeadEmail(lead)}</p>
+            <h3 className="truncate text-base font-semibold text-slate-900">{getLeadName(lead)}</h3>
+            <p className="mt-0.5 truncate text-[13px] text-slate-600">{getLeadEmail(lead)}</p>
           </div>
           {lead.excluded && (
-            <span className="shrink-0 rounded border border-[#E2E8F0] bg-[#F1F5F9] px-2 py-1 text-[10px] text-[#475569]">
+            <span className="shrink-0 rounded border border-[#E2E8F0] bg-[#F1F5F9] px-2 py-1 text-xs font-medium text-slate-700">
               Excluded
             </span>
           )}
         </div>
 
         {lead.excluded ? (
-          <div className="mt-4 border-l-2 border-[#E2E8F0] bg-[#F1F5F9] px-3 py-2.5 text-[12px] leading-5 text-[#475569]">
+          <div className="mt-4 border-l-2 border-[#E2E8F0] bg-[#F1F5F9] px-3 py-2.5 text-[13px] leading-relaxed text-slate-600">
             This lead is excluded from validation and will not be included in campaign exports.
           </div>
         ) : allErrors.length ? (
           <div className="mt-4 border-l-2 border-[#FECACA] bg-[#FEF2F2] px-3 py-2.5">
-            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#B91C1C]">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-[#B91C1C]">
               <AlertCircle size={13} aria-hidden="true" />
               Needs attention
             </div>
             <ul className="mt-1.5 space-y-1">
               {allErrors.map((issue, index) => (
-                <li key={`${issue.type}-${index}`} className="text-[11px] leading-[1.55] text-[#B91C1C]">
+                <li key={`${issue.type}-${index}`} className="text-[13px] leading-relaxed text-[#B91C1C]">
                   {issue.message}
                 </li>
               ))}
             </ul>
             {hasCompanyIssue && (
-              <p className="mt-2 border-t border-[#FECACA] pt-2 text-[10px] leading-[1.5] text-[#B91C1C]">
+              <p className="mt-2 border-t border-[#FECACA] pt-2 text-[13px] leading-relaxed text-[#B91C1C]">
                 Without a company name, this message would start with an incomplete personalization.
               </p>
             )}
             {allWarnings.length > 0 && (
               <ul className="mt-2 space-y-1 border-t border-[#FECACA] pt-2">
                 {allWarnings.map((issue, index) => (
-                  <li key={`${issue.type}-${index}`} className="text-[11px] leading-[1.55] text-[#B45309]">
+                  <li key={`${issue.type}-${index}`} className="text-[13px] leading-relaxed text-[#B45309]">
                     {issue.message}
                     {quickFixWarnings.includes(issue) && (
                       <button
@@ -136,7 +136,7 @@ function ReviewPanel({
           <div className="mt-4 border-l-2 border-[#FDE68A] bg-[#FFFBEB] px-3 py-2.5">
             <ul className="space-y-1">
               {allWarnings.map((issue, index) => (
-                <li key={`${issue.type}-${index}`} className="text-[11px] leading-[1.55] text-[#B45309]">
+                <li key={`${issue.type}-${index}`} className="text-[13px] leading-relaxed text-[#B45309]">
                   {issue.message}
                   {quickFixWarnings.includes(issue) && (
                     <button
@@ -152,14 +152,14 @@ function ReviewPanel({
             </ul>
           </div>
         ) : (
-          <div className="mt-4 border-l-2 border-[#15803D] bg-[#F0FDF4] px-3 py-2.5 text-[11px] leading-[1.55] text-[#15803D]">
+          <div className="mt-4 border-l-2 border-[#15803D] bg-[#F0FDF4] px-3 py-2.5 text-[13px] leading-relaxed text-[#15803D]">
             No issues found for this lead in the defined checks.
           </div>
         )}
 
         <section aria-labelledby="preview-heading" className="mt-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h4 id="preview-heading" className="text-[10px] font-semibold uppercase tracking-[0.09em] text-[#475569]">
+            <h4 id="preview-heading" className="text-xs font-semibold uppercase tracking-wider text-slate-500">
               Message preview
             </h4>
             <div className="flex max-w-full items-center gap-0.5 overflow-x-auto" role="group" aria-label="Preview message step">
@@ -172,7 +172,7 @@ function ReviewPanel({
                     setPreviewMode('step')
                     onSelectStep(index)
                   }}
-                  className={`min-h-7 shrink-0 border-b-2 px-2 text-[10px] focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#14532D] ${
+                  className={`min-h-8 shrink-0 border-b-2 px-2 text-xs focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#14532D] ${
                     previewMode === 'step' && activeStep === index
                       ? 'border-[#14532D] font-semibold text-[#14532D]'
                       : 'border-transparent text-[#475569] hover:text-[#475569]'
@@ -185,7 +185,7 @@ function ReviewPanel({
                 type="button"
                 aria-pressed={previewMode === 'all'}
                 onClick={() => setPreviewMode('all')}
-                className={`min-h-7 shrink-0 border-b-2 px-2 text-[10px] focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#14532D] ${
+                className={`min-h-8 shrink-0 border-b-2 px-2 text-xs focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#14532D] ${
                   previewMode === 'all'
                     ? 'border-[#14532D] font-semibold text-[#14532D]'
                     : 'border-transparent text-[#475569] hover:text-[#475569]'
@@ -199,24 +199,24 @@ function ReviewPanel({
             {(previewMode === 'all' ? result.steps : activeStepResult ? [activeStepResult] : []).map((step) => (
               <div key={step.templateId || step.label} className="py-3">
                 {previewMode === 'all' && (
-                  <p className="mb-1 font-mono text-[9px] uppercase tracking-[0.06em] text-[#475569]">
+                  <p className="mb-1 font-mono text-xs font-semibold uppercase tracking-wider text-slate-500">
                     {step.label}
                   </p>
                 )}
-                <p className="whitespace-pre-wrap break-words text-[12px] leading-[1.7] text-[#0F172A]">
+                <p className="whitespace-pre-wrap break-words text-[15px] leading-relaxed text-slate-900">
                   {renderPreview(step.message)}
                 </p>
               </div>
             ))}
             {result.steps.length === 0 && (
-              <p className="py-3 text-[12px] leading-[1.7] text-[#475569]">Add a message step to see a preview.</p>
+              <p className="py-3 text-[13px] leading-relaxed text-slate-600">Add a message step to see a preview.</p>
             )}
           </div>
         </section>
 
         {mappingVariables.length > 0 && !lead.excluded && (
           <section aria-label="Map template fields" className="mt-4 border-t border-[#E2E8F0] pt-3">
-            <p className="mb-2 text-[10px] leading-[1.5] text-[#475569]">
+            <p className="mb-2 text-[13px] leading-relaxed text-slate-600">
               Choose the CSV column that fills each message field for every lead.
             </p>
             <div className="space-y-2">
@@ -225,12 +225,12 @@ function ReviewPanel({
                 const automaticHeader = findFieldKey(headerFields, variable)
                 return (
                   <label key={key} className="flex flex-wrap items-center justify-between gap-2">
-                    <code className="font-mono text-[10px] text-[#475569]">{`{{${variable}}}`}</code>
+                    <code className="font-mono text-[13px] text-slate-700">{`{{${variable}}}`}</code>
                     <select
                       aria-label={`CSV column for ${variable}`}
                       value={fieldMappings[key] || ''}
                       onChange={(event) => onMapTemplateField(variable, event.target.value)}
-                      className="min-h-8 max-w-full rounded border border-[#E2E8F0] bg-white px-2 text-[10px] text-[#475569] outline-none focus:border-[#166534] focus:ring-2 focus:ring-[#ECFDF5]"
+                      className="min-h-9 max-w-full rounded border border-[#E2E8F0] bg-white px-2.5 text-[13px] text-slate-800 outline-none focus:border-[#166534] focus:ring-2 focus:ring-[#ECFDF5]"
                     >
                       <option value="">
                         {automaticHeader ? `Automatic match: ${automaticHeader}` : 'Choose a CSV column'}
@@ -260,7 +260,7 @@ function ReviewPanel({
                   setEditingField('')
                 }}
               >
-                <label htmlFor="lead-field-correction" className="text-[11px] font-medium text-[#475569]">
+                <label htmlFor="lead-field-correction" className="text-[13px] font-medium text-slate-600">
                   {formatFieldLabel(editingField)}
                 </label>
                 <input
@@ -269,20 +269,20 @@ function ReviewPanel({
                   type={normalizeFieldName(editingField) === 'email' ? 'email' : 'text'}
                   value={fieldValue}
                   onChange={(event) => setFieldValue(event.target.value)}
-                  className="mt-1.5 min-h-9 w-full rounded border border-[#E2E8F0] bg-white px-2.5 text-[12px] text-[#0F172A] outline-none focus:border-[#166534] focus:ring-2 focus:ring-[#ECFDF5]"
+                  className="mt-1.5 min-h-10 w-full rounded border border-[#E2E8F0] bg-white px-2.5 text-[15px] leading-relaxed text-slate-900 outline-none focus:border-[#166534] focus:ring-2 focus:ring-[#ECFDF5]"
                 />
                 <div className="mt-2 flex gap-2">
                   <button
                     type="submit"
                     disabled={!fieldValue.trim()}
-                    className="min-h-8 rounded bg-[#14532D] px-2.5 text-[11px] font-medium text-white hover:bg-[#166534] disabled:opacity-50"
+                    className="min-h-9 rounded bg-[#14532D] px-3 text-[13px] font-medium text-white hover:bg-[#166534] disabled:opacity-50"
                   >
                     Save correction
                   </button>
                   <button
                     type="button"
                     onClick={() => setEditingField('')}
-                    className="min-h-8 rounded px-2 text-[11px] font-medium text-[#475569] hover:bg-[#F1F5F9]"
+                    className="min-h-9 rounded px-2.5 text-[13px] font-medium text-slate-700 hover:bg-[#F1F5F9]"
                   >
                     Cancel
                   </button>
@@ -299,7 +299,7 @@ function ReviewPanel({
                       setFieldValue(String(lead.fields[fieldKey] || ''))
                       setEditingField(fieldKey)
                     }}
-                    className="text-[11px] font-semibold text-[#14532D] underline decoration-[#BBF7D0] underline-offset-2 hover:text-[#166534] focus-visible:outline-2 focus-visible:outline-[#14532D]"
+                    className="text-[13px] font-semibold text-[#14532D] underline decoration-[#BBF7D0] underline-offset-2 hover:text-[#166534] focus-visible:outline-2 focus-visible:outline-[#14532D]"
                   >
                     Edit {formatFieldLabel(field).toLowerCase()}
                   </button>
@@ -310,13 +310,13 @@ function ReviewPanel({
         )}
 
         <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[#E2E8F0] pt-3">
-          <p className="text-[10px] text-[#475569]">
+          <p className="text-[13px] text-slate-600">
             {lead.excluded ? 'Excluded from active checks' : `${summary.included} leads included in checks`}
           </p>
           <button
             type="button"
             onClick={() => onToggleExcluded(lead.id)}
-            className={`inline-flex min-h-8 items-center gap-1.5 rounded px-2 text-[11px] font-medium transition focus-visible:outline-2 focus-visible:outline-[#14532D] ${
+            className={`inline-flex min-h-9 items-center gap-1.5 rounded px-2.5 text-[13px] font-medium transition focus-visible:outline-2 focus-visible:outline-[#14532D] ${
               lead.excluded
                 ? 'text-[#14532D] hover:bg-[#ECFDF5]'
                 : 'text-[#B91C1C] hover:bg-[#FEF2F2]'
@@ -335,8 +335,8 @@ function PanelHeading({ title, meta, status }) {
   return (
     <div className="flex min-h-[49px] items-center justify-between gap-3 border-b border-[#E2E8F0] px-4 sm:px-5">
       <div className="flex min-w-0 items-center gap-2.5">
-        <h2 className="text-[13px] font-semibold text-[#0F172A]">{title}</h2>
-        <span className="truncate text-[10px] text-[#475569]">{meta}</span>
+        <h2 className="text-base font-semibold text-slate-900">{title}</h2>
+        <span className="truncate text-[13px] text-slate-600">{meta}</span>
       </div>
       {status && <StatusChip status={status} />}
     </div>
@@ -352,7 +352,7 @@ function StatusChip({ status }) {
         ? 'text-[#475569] bg-[#F1F5F9]'
         : 'text-[#15803D] bg-[#F0FDF4]'
 
-  return <span className={`shrink-0 rounded px-2 py-1 text-[9px] font-medium ${style}`}>{status}</span>
+  return <span className={`shrink-0 rounded px-2 py-1 text-xs font-medium ${style}`}>{status}</span>
 }
 
 function renderPreview(message) {
@@ -363,7 +363,7 @@ function renderPreview(message) {
       return (
         <span
           key={`${chunk}-${index}`}
-          className="rounded-[2px] border border-[#fecaca] bg-[#fef2f2] px-1 font-mono text-[10px] text-[#b91c1c]"
+          className="rounded-[2px] border border-[#fecaca] bg-[#fef2f2] px-1 font-mono text-xs text-[#b91c1c]"
         >
           missing: {formatMissingField(missingField[1])}
         </span>
@@ -373,7 +373,7 @@ function renderPreview(message) {
     return chunk.startsWith('[') && chunk.endsWith(']') ? (
       <span
         key={`${chunk}-${index}`}
-        className="rounded-[2px] bg-[#fef2f2] px-1 font-mono text-[10px] text-[#b91c1c]"
+        className="rounded-[2px] bg-[#fef2f2] px-1 font-mono text-xs text-[#b91c1c]"
       >
         {chunk}
       </span>
