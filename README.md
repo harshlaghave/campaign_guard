@@ -1,6 +1,8 @@
 # CampaignGuard
 
-CampaignGuard is a local-first campaign quality-checking MVP for outreach teams. It is designed to help users find missing personalization fields, broken templates, duplicate messages, and invalid lead records before launching a campaign.
+> Local-first campaign quality checks for outbound outreach templates and prospect data.
+
+CampaignGuard is an independent MVP concept for outreach teams. It helps users find missing personalization fields, broken templates, duplicate messages, and invalid lead records before launching a campaign.
 
 CampaignGuard does not send campaigns and does not integrate with any external sales platform.
 

@@ -1,5 +1,6 @@
 {
   "name": "campaign_guard",
+  "description": "Local-first campaign quality checks for outbound outreach templates and prospect data.",
   "private": true,
   "version": "0.0.0",
   "type": "module",
