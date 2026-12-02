@@ -37,7 +37,7 @@ The campaign review workbench currently includes:
 - Download of ready, non-excluded leads as CSV
 - Per-lead personalized message previews
 - Missing-field, invalid-email, malformed-variable, and exact-duplicate checks
-- Inline company-name correction and reversible lead exclusion
+- Inline correction of missing personalization fields and email warnings; reversible lead exclusion
 - A compact responsive review layout with a scrollable lead table
 
 The sample campaign is clearly marked as demo data. All processing happens in the browser; the app does not send messages or connect to a sales platform.

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { AlertCircle, RotateCcw, UserRoundX } from 'lucide-react'
-import { findFieldKey, getLeadEmail, getLeadName } from '../utils/campaignValidation'
+import { findFieldKey, getLeadEmail, getLeadName, normalizeFieldName } from '../utils/campaignValidation'
 
 function ReviewPanel({
   lead,
@@ -10,11 +10,12 @@ function ReviewPanel({
   onUpdateField,
   onToggleExcluded,
 }) {
-  const [editingCompany, setEditingCompany] = useState(false)
-  const [companyValue, setCompanyValue] = useState('')
+  const [editingField, setEditingField] = useState('')
+  const [fieldValue, setFieldValue] = useState('')
 
   useEffect(() => {
-    setEditingCompany(false)
+    setEditingField('')
+    setFieldValue('')
   }, [lead?.id])
 
   if (!lead || !result) {
@@ -32,12 +33,8 @@ function ReviewPanel({
   const activeStepResult = result.steps[activeStep]
   const allErrors = getUniqueIssues(result, 'error')
   const allWarnings = getUniqueIssues(result, 'warning')
-  const companyKey = findFieldKey(lead.fields || {}, 'company_name') || 'company_name'
-  const hasCompanyIssue = allErrors.some(
-    (issue) =>
-      (issue.field && findFieldKey({ [issue.field]: true }, 'company_name')) ||
-      (issue.type === 'MISSING_FIELD' && issue.message.toLowerCase().includes('company name')),
-  )
+  const correctionFields = getCorrectableFields([...allErrors, ...allWarnings], lead.fields || {})
+  const hasCompanyIssue = correctionFields.some((field) => normalizeFieldName(field) === 'company_name')
 
   return (
     <section id="review" aria-labelledby="review-heading" className="scroll-mt-24">
@@ -109,39 +106,40 @@ function ReviewPanel({
           </p>
         </section>
 
-        {hasCompanyIssue && !lead.excluded && (
-          <section aria-label="Fix company name" className="mt-4">
-            {editingCompany ? (
+        {correctionFields.length > 0 && !lead.excluded && (
+          <section aria-label="Correct lead fields" className="mt-4">
+            {editingField ? (
               <form
                 onSubmit={(event) => {
                   event.preventDefault()
-                  const trimmedValue = companyValue.trim()
+                  const trimmedValue = fieldValue.trim()
                   if (!trimmedValue) return
-                  onUpdateField(lead.id, companyKey, trimmedValue)
-                  setEditingCompany(false)
+                  onUpdateField(lead.id, editingField, trimmedValue)
+                  setEditingField('')
                 }}
               >
-                <label htmlFor="company-correction" className="text-[11px] font-medium text-[#4d5b52]">
-                  Company name
+                <label htmlFor="lead-field-correction" className="text-[11px] font-medium text-[#4d5b52]">
+                  {formatFieldLabel(editingField)}
                 </label>
                 <input
-                  id="company-correction"
+                  id="lead-field-correction"
                   autoFocus
-                  value={companyValue}
-                  onChange={(event) => setCompanyValue(event.target.value)}
+                  type={normalizeFieldName(editingField) === 'email' ? 'email' : 'text'}
+                  value={fieldValue}
+                  onChange={(event) => setFieldValue(event.target.value)}
                   className="mt-1.5 min-h-9 w-full rounded border border-[#cfd9ce] bg-white px-2.5 text-[12px] text-[#283931] outline-none focus:border-[#6f987b] focus:ring-2 focus:ring-[#e5eee7]"
                 />
                 <div className="mt-2 flex gap-2">
                   <button
                     type="submit"
-                    disabled={!companyValue.trim()}
+                    disabled={!fieldValue.trim()}
                     className="min-h-8 rounded bg-[#3D6854] px-2.5 text-[11px] font-medium text-white hover:bg-[#315743] disabled:opacity-50"
                   >
                     Save correction
                   </button>
                   <button
                     type="button"
-                    onClick={() => setEditingCompany(false)}
+                    onClick={() => setEditingField('')}
                     className="min-h-8 rounded px-2 text-[11px] font-medium text-[#69756d] hover:bg-[#f1f3f0]"
                   >
                     Cancel
@@ -149,16 +147,22 @@ function ReviewPanel({
                 </div>
               </form>
             ) : (
-              <button
-                type="button"
-                onClick={() => {
-                  setCompanyValue(lead.fields[companyKey] || '')
-                  setEditingCompany(true)
-                }}
-                className="text-[11px] font-semibold text-[#3d6854] underline decoration-[#b4c6b7] underline-offset-2 hover:text-[#294b39] focus-visible:outline-2 focus-visible:outline-[#3D6854]"
-              >
-                Edit company name
-              </button>
+              <div className="flex flex-wrap gap-x-4 gap-y-2">
+                {correctionFields.map((field) => (
+                  <button
+                    key={field}
+                    type="button"
+                    onClick={() => {
+                      const fieldKey = findFieldKey(lead.fields || {}, field) || field
+                      setFieldValue(String(lead.fields[fieldKey] || ''))
+                      setEditingField(fieldKey)
+                    }}
+                    className="text-[11px] font-semibold text-[#3d6854] underline decoration-[#b4c6b7] underline-offset-2 hover:text-[#294b39] focus-visible:outline-2 focus-visible:outline-[#3D6854]"
+                  >
+                    Edit {formatFieldLabel(field).toLowerCase()}
+                  </button>
+                ))}
+              </div>
             )}
           </section>
         )}
@@ -234,6 +238,22 @@ function getUniqueIssues(result, severity) {
     unique.set(`${issue.type}:${issue.field || ''}:${issue.message}`, issue)
   }
   return [...unique.values()]
+}
+
+function getCorrectableFields(issues, fields) {
+  const fieldKeys = new Map()
+  for (const issue of issues) {
+    if (!['MISSING_FIELD', 'MISSING_EMAIL', 'INVALID_EMAIL'].includes(issue.type) || !issue.field) continue
+    const field = findFieldKey(fields, issue.field) || issue.field
+    fieldKeys.set(normalizeFieldName(field), field)
+  }
+  return [...fieldKeys.values()]
+}
+
+function formatFieldLabel(field) {
+  return normalizeFieldName(field)
+    .replace(/_/g, ' ')
+    .replace(/\b\w/g, (letter) => letter.toUpperCase())
 }
 
 export default ReviewPanel

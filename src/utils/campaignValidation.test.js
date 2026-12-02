@@ -35,6 +35,27 @@ test('updates the lead status after a company correction', () => {
   )
 })
 
+test('resolves any missing template field and invalid email after correction', () => {
+  const campaign = createCampaign()
+  campaign.templates[0].body = 'Hi {{first_name}}, I saw your focus on {{focus_area}}.'
+  const lead = campaign.leads[0]
+  lead.fields.focus_area = ''
+  lead.fields.email = 'not-an-email'
+
+  const initialResult = validateCampaign(campaign).results.find((result) => result.leadId === lead.id)
+  assert.ok(initialResult.steps[0].issues.some((issue) => issue.type === 'MISSING_FIELD' && issue.field === 'focus_area'))
+  assert.ok(initialResult.steps[0].issues.some((issue) => issue.type === 'INVALID_EMAIL' && issue.field === 'email'))
+
+  lead.fields.focus_area = 'developer productivity'
+  lead.fields.email = 'aarav.updated@example.com'
+  const correctedValidation = validateCampaign(campaign)
+  const correctedResult = correctedValidation.results.find((result) => result.leadId === lead.id)
+
+  assert.equal(correctedValidation.summary.errors, 1)
+  assert.equal(correctedResult.steps[0].issues.length, 0)
+  assert.match(correctedResult.steps[0].message, /developer productivity/)
+})
+
 test('excludes a lead from counts without removing the imported record', () => {
   const campaign = createCampaign()
   const priya = campaign.leads.find((lead) => lead.id === 'demo-lead-2')
