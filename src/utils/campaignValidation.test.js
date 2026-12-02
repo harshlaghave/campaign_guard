@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import Papa from 'papaparse'
 import { demoCampaign } from '../data/demoCampaign.js'
 import { validateCampaign } from './campaignValidation.js'
-import { createReadyLeadsCsv } from './exportReadyLeads.js'
+import { createReadyLeadsCsv, createReviewReportCsv } from './exportReadyLeads.js'
 
 function createCampaign() {
   return structuredClone(demoCampaign)
@@ -149,4 +150,27 @@ test('returns no export rows when there are no ready leads', () => {
 
   assert.equal(exported.count, 0)
   assert.equal(exported.csv.split(/\r?\n/).filter(Boolean).length, 1)
+})
+
+test('reports every lead with its current status and issue details', () => {
+  const campaign = createCampaign()
+  campaign.headers.push('campaignguard_status')
+  campaign.leads[0].fields.campaignguard_status = 'source value'
+  campaign.leads[2].fields.email = 'not-an-email'
+  campaign.leads[3].excluded = true
+
+  const validation = validateCampaign(campaign)
+  const report = createReviewReportCsv(campaign, validation.results)
+  const rows = Papa.parse(report.csv, { header: true, skipEmptyLines: true }).data
+
+  assert.equal(report.count, campaign.leads.length)
+  assert.equal(rows.length, 5)
+  assert.equal(rows[0].campaignguard_status, 'source value')
+  assert.equal(rows[0].campaignguard_status_2, 'Ready')
+  assert.equal(rows[1].campaignguard_status_2, 'Needs attention')
+  assert.match(rows[1].campaignguard_issues, /company name is empty/i)
+  assert.equal(rows[2].campaignguard_status_2, 'Review warning')
+  assert.match(rows[2].campaignguard_issues, /Email format looks invalid/i)
+  assert.equal(rows[3].campaignguard_status_2, 'Excluded')
+  assert.equal(rows[3].campaignguard_issues, 'Excluded from validation.')
 })

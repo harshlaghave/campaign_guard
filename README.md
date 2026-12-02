@@ -35,6 +35,7 @@ The campaign review workbench currently includes:
 - Multiple editable message steps with template-variable checks
 - CSV upload and a downloadable sample list
 - Download of ready, non-excluded leads as CSV
+- Full review report CSV with per-lead status and issue details, including excluded leads
 - Per-lead personalized message previews
 - Missing-field, invalid-email, malformed-variable, and exact-duplicate checks
 - Inline correction of missing personalization fields and email warnings; reversible lead exclusion

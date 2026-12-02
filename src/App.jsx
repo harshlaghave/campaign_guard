@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import CampaignInspector from './pages/CampaignInspector'
 import { createInitialWorkspace } from './data/demoCampaign'
 import { validateCampaign } from './utils/campaignValidation'
-import { createReadyLeadsCsv } from './utils/exportReadyLeads'
+import { createReadyLeadsCsv, createReviewReportCsv } from './utils/exportReadyLeads'
 import { parseLeadsCsv } from './utils/parseLeadsCsv'
 
 function App() {
@@ -199,32 +199,55 @@ function App() {
     setFeedback('Checks updated using the current templates and lead data.')
   }
 
-  function exportReadyLeads() {
-    const { csv, count } = createReadyLeadsCsv(campaign, validation.results)
-    if (count === 0) return
-
+  function downloadCsv(csv, filename, successMessage) {
     let downloadUrl
     try {
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' })
       downloadUrl = URL.createObjectURL(blob)
-      const campaignSlug = campaign.name
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-|-$/g, '') || 'campaign'
       const link = document.createElement('a')
       link.href = downloadUrl
-      link.download = `${campaignSlug}-ready-leads.csv`
+      link.download = filename
       link.hidden = true
       document.body.append(link)
       link.click()
       link.remove()
       window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000)
       setExportError('')
-      setFeedback(`${count} ready leads downloaded. Leads with issues and excluded leads were left out.`)
+      setFeedback(successMessage)
+      return true
     } catch (error) {
       if (downloadUrl) URL.revokeObjectURL(downloadUrl)
       setExportError(`CSV export failed: ${error.message}`)
+      return false
     }
+  }
+
+  function getCampaignFilename(suffix) {
+    const campaignSlug = campaign.name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '') || 'campaign'
+    return `${campaignSlug}-${suffix}.csv`
+  }
+
+  function exportReadyLeads() {
+    const { csv, count } = createReadyLeadsCsv(campaign, validation.results)
+    if (count === 0) return
+    downloadCsv(
+      csv,
+      getCampaignFilename('ready-leads'),
+      `${count} ready leads downloaded. Leads with issues and excluded leads were left out.`,
+    )
+  }
+
+  function exportReviewReport() {
+    const { csv, count } = createReviewReportCsv(campaign, validation.results)
+    if (count === 0) return
+    downloadCsv(
+      csv,
+      getCampaignFilename('review-report'),
+      `Review report downloaded with ${count} leads and their current status and issues.`,
+    )
   }
 
   return (
@@ -251,6 +274,7 @@ function App() {
       onRemoveTemplate={removeTemplate}
       onImportCsv={importCsv}
       onExportReadyLeads={exportReadyLeads}
+      onExportReviewReport={exportReviewReport}
       onSelectLead={setSelectedLeadId}
       onUpdateLeadField={updateLeadField}
       onToggleLeadExcluded={toggleLeadExcluded}

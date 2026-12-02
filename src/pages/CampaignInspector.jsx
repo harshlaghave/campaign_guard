@@ -28,6 +28,7 @@ function CampaignInspector({
   onRemoveTemplate,
   onImportCsv,
   onExportReadyLeads,
+  onExportReviewReport,
   onSelectLead,
   onUpdateLeadField,
   onToggleLeadExcluded,
@@ -286,6 +287,16 @@ function CampaignInspector({
                   >
                     <Download size={13} aria-hidden="true" />
                     {summary.ready === 0 ? 'No ready leads' : `Download ready leads (${summary.ready})`}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onExportReviewReport}
+                    disabled={summary.total === 0}
+                    title="Includes every lead, including excluded leads, with current validation status and issue details."
+                    className="inline-flex min-h-8 items-center gap-1.5 rounded border border-[#dce3db] bg-white px-2.5 text-[10px] font-medium text-[#45564b] hover:bg-[#f6f8f5] focus-visible:outline-2 focus-visible:outline-[#3D6854] disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    <Download size={13} aria-hidden="true" />
+                    Download review report ({summary.total})
                   </button>
                   <input
                     ref={fileInputRef}
