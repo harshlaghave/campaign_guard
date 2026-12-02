@@ -40,6 +40,7 @@ The campaign review workbench currently includes:
 - Warning indicators on message steps and automatic checks after template edits or confirmed CSV imports
 - Filterable lead table with multi-select bulk exclusion and inclusion
 - Campaign draft duplication and guarded deletion
+- Searchable campaign switcher with clean blank-name fallbacks
 - High-contrast slate and forest-green UI with restrained status colors
 - Download of ready, non-excluded leads as CSV
 - Full review report CSV with per-lead status and issue details, including excluded leads

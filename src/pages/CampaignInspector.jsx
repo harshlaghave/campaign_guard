@@ -9,6 +9,7 @@ import {
   LoaderCircle,
   MoreHorizontal,
   Play,
+  Search,
   Trash2,
 } from 'lucide-react'
 import BrandLogo from '../components/BrandLogo'
@@ -61,10 +62,20 @@ function CampaignInspector({
   const [newCampaignName, setNewCampaignName] = useState('')
   const [campaignNameDraft, setCampaignNameDraft] = useState(campaign.name)
   const [deleteCampaignOpen, setDeleteCampaignOpen] = useState(false)
+  const [campaignMenuOpen, setCampaignMenuOpen] = useState(false)
+  const [campaignSearch, setCampaignSearch] = useState('')
   const fileInputRef = useRef(null)
-  const campaignMenuRef = useRef(null)
+  const campaignActionsRef = useRef(null)
+  const campaignSwitcherRef = useRef(null)
+  const campaignSwitcherTriggerRef = useRef(null)
   const templateTextareaRef = useRef(null)
   const activeTemplate = campaign.templates[activeTemplateIndex]
+  const selectableCampaigns = campaigns.filter(
+    (item) => item && typeof item.id === 'string' && item.id.trim(),
+  )
+  const filteredCampaigns = selectableCampaigns.filter((item) =>
+    getCampaignDisplayName(item.name).toLowerCase().includes(campaignSearch.trim().toLowerCase()),
+  )
   const importTargetCampaign = pendingImport
     ? campaigns.find((item) => item.id === pendingImport.campaignId)
     : null
@@ -78,25 +89,36 @@ function CampaignInspector({
   }, [campaign.id, campaign.name])
 
   useEffect(() => {
-    function closeCampaignMenu(event) {
-      if (campaignMenuRef.current && !campaignMenuRef.current.contains(event.target)) {
-        campaignMenuRef.current.open = false
+    function closeMenusOutside(event) {
+      if (campaignSwitcherRef.current && !campaignSwitcherRef.current.contains(event.target)) {
+        setCampaignMenuOpen(false)
+      }
+      if (campaignActionsRef.current && !campaignActionsRef.current.contains(event.target)) {
+        campaignActionsRef.current.open = false
       }
     }
 
     function handleMenuKeyDown(event) {
-      if (event.key === 'Escape' && campaignMenuRef.current?.open) {
-        campaignMenuRef.current.open = false
+      if (event.key === 'Escape' && campaignMenuOpen) {
+        setCampaignMenuOpen(false)
+        campaignSwitcherTriggerRef.current?.focus()
+      }
+      if (event.key === 'Escape' && campaignActionsRef.current?.open) {
+        campaignActionsRef.current.open = false
       }
     }
 
-    document.addEventListener('pointerdown', closeCampaignMenu)
+    document.addEventListener('pointerdown', closeMenusOutside)
     document.addEventListener('keydown', handleMenuKeyDown)
     return () => {
-      document.removeEventListener('pointerdown', closeCampaignMenu)
+      document.removeEventListener('pointerdown', closeMenusOutside)
       document.removeEventListener('keydown', handleMenuKeyDown)
     }
-  }, [])
+  }, [campaignMenuOpen])
+
+  useEffect(() => {
+    if (!campaignMenuOpen) setCampaignSearch('')
+  }, [campaignMenuOpen])
 
   const stepWarnings = campaign.templates.map((template, index) =>
     results.some(
@@ -136,6 +158,13 @@ function CampaignInspector({
     const selectedCampaign = campaigns.find((item) => item.id === campaignId)
     if (selectedCampaign) setCampaignNameDraft(selectedCampaign.name)
     onCampaignSelect(campaignId)
+    setCampaignMenuOpen(false)
+    campaignSwitcherTriggerRef.current?.focus()
+  }
+
+  function closeCampaignMenu() {
+    setCampaignMenuOpen(false)
+    campaignSwitcherTriggerRef.current?.focus()
   }
 
   function insertTemplateVariable(header) {
@@ -187,23 +216,107 @@ function CampaignInspector({
           <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
             <BrandLogo compact />
             <span aria-hidden="true" className="hidden h-8 border-l border-[#E2E8F0] sm:block" />
-            <label className="flex min-w-0 items-center gap-1">
-              <span className="sr-only">Current campaign</span>
-              <select
-                value={campaign.id}
-                onChange={(event) => handleCampaignSelect(event.target.value)}
-                aria-label="Current campaign"
-                className="max-w-[160px] appearance-none truncate bg-transparent py-1 text-[12px] font-medium text-[#0F172A] outline-none focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-[#14532D] sm:max-w-[240px]"
+            <div className="relative min-w-0" ref={campaignSwitcherRef}>
+              <button
+                ref={campaignSwitcherTriggerRef}
+                type="button"
+                aria-label={`Current campaign: ${getCampaignDisplayName(campaign.name)}`}
+                aria-haspopup="listbox"
+                aria-expanded={campaignMenuOpen}
+                aria-controls="campaign-switcher-list"
+                onClick={() => setCampaignMenuOpen((isOpen) => !isOpen)}
+                title={getCampaignDisplayName(campaign.name)}
+                className="flex min-h-9 max-w-[280px] min-w-0 items-center gap-1 rounded px-2 py-1 text-left text-[12px] font-medium text-slate-900 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-[#14532D]"
               >
-                {campaigns.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.name || 'Untitled campaign'}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown size={12} aria-hidden="true" className="pointer-events-none shrink-0 text-[#94A3B8]" />
-              <CampaignStatus summary={summary} checked={Boolean(campaign.lastCheckedAt)} />
-            </label>
+                <span className="max-w-[240px] truncate whitespace-nowrap">
+                  {getCampaignDisplayName(campaign.name)}
+                </span>
+                <ChevronDown
+                  size={14}
+                  aria-hidden="true"
+                  className={`shrink-0 text-slate-400 transition-transform ${campaignMenuOpen ? 'rotate-180' : ''}`}
+                />
+              </button>
+              {campaignMenuOpen && (
+                <div className="absolute left-0 top-full z-50 mt-2 flex max-h-[min(70vh,440px)] w-[min(92vw,360px)] min-w-[280px] flex-col rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg">
+                  {selectableCampaigns.length > 4 && (
+                    <label className="relative mb-1.5 block">
+                      <Search
+                        size={14}
+                        aria-hidden="true"
+                        className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400"
+                      />
+                      <span className="sr-only">Search campaigns</span>
+                      <input
+                        type="search"
+                        autoFocus
+                        value={campaignSearch}
+                        onChange={(event) => setCampaignSearch(event.target.value)}
+                        placeholder="Search campaigns"
+                        className="min-h-9 w-full rounded-lg border border-slate-200 bg-white pl-8 pr-2.5 text-xs text-slate-700 outline-none placeholder:text-slate-400 focus:border-[#14532D] focus:ring-2 focus:ring-emerald-900/10"
+                      />
+                    </label>
+                  )}
+                  <div
+                    id="campaign-switcher-list"
+                    role="listbox"
+                    aria-label="Saved campaigns"
+                    className="min-h-0 flex-1 overflow-y-auto"
+                  >
+                    {filteredCampaigns.length > 0 ? (
+                      filteredCampaigns.map((item) => {
+                        const isActive = item.id === campaign.id
+                        const leadCount = item.leads.length
+                        const stepCount = item.templates.length
+                        return (
+                          <button
+                            key={item.id}
+                            type="button"
+                            role="option"
+                            aria-selected={isActive}
+                            onClick={() => handleCampaignSelect(item.id)}
+                            className={`flex min-h-14 w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left transition ${
+                              isActive
+                                ? 'bg-emerald-50/70 text-emerald-950'
+                                : 'text-slate-700 hover:bg-slate-100'
+                            }`}
+                          >
+                            <span className="min-w-0 flex-1">
+                              <span className="block truncate text-[13px] font-medium">
+                                {getCampaignDisplayName(item.name)}
+                              </span>
+                              <span className="mt-0.5 block text-xs text-slate-400">
+                                {leadCount} {leadCount === 1 ? 'lead' : 'leads'} · {stepCount}{' '}
+                                {stepCount === 1 ? 'step' : 'steps'}
+                              </span>
+                            </span>
+                            {isActive && <Check size={16} aria-hidden="true" className="shrink-0" />}
+                          </button>
+                        )
+                      })
+                    ) : (
+                      <p className="px-2.5 py-4 text-center text-xs text-slate-400">
+                        No campaigns match that search.
+                      </p>
+                    )}
+                  </div>
+                  <div className="sticky bottom-0 mt-1.5 border-t border-slate-100 bg-white pt-1.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        closeCampaignMenu()
+                        setNewCampaignOpen(true)
+                      }}
+                      className="flex min-h-9 w-full items-center gap-2 rounded-lg px-2.5 text-left text-[13px] font-medium text-[#14532D] transition hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-[#14532D]"
+                    >
+                      <CirclePlus size={15} aria-hidden="true" />
+                      Create new draft
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+            <CampaignStatus summary={summary} checked={Boolean(campaign.lastCheckedAt)} />
           </div>
 
           <div className="flex items-center justify-between gap-2 sm:justify-end">
@@ -215,15 +328,7 @@ function CampaignInspector({
             >
               {storageError ? 'Local save unavailable' : saveStatus}
             </p>
-            <button
-              type="button"
-              onClick={() => setNewCampaignOpen(true)}
-              className="inline-flex min-h-9 items-center gap-1.5 rounded border border-[#E2E8F0] px-2.5 text-[11px] font-medium text-[#475569] transition hover:bg-[#F1F5F9] focus-visible:outline-2 focus-visible:outline-[#14532D] sm:px-3 sm:text-[12px]"
-            >
-              <CirclePlus size={14} aria-hidden="true" />
-              <span>New draft</span>
-            </button>
-            <details ref={campaignMenuRef} className="relative">
+            <details ref={campaignActionsRef} className="relative">
               <summary
                 aria-label="More campaign actions"
                 title="More campaign actions"
@@ -235,7 +340,7 @@ function CampaignInspector({
                 <button
                   type="button"
                   onClick={() => {
-                    campaignMenuRef.current.open = false
+                    campaignActionsRef.current.open = false
                     const name = onDuplicateCampaign()
                     if (name) setCampaignNameDraft(name)
                   }}
@@ -249,7 +354,7 @@ function CampaignInspector({
                   disabled={campaigns.length <= 1}
                   title={campaigns.length <= 1 ? 'Keep at least one campaign draft.' : undefined}
                   onClick={() => {
-                    campaignMenuRef.current.open = false
+                    campaignActionsRef.current.open = false
                     setDeleteCampaignOpen(true)
                   }}
                   className="flex min-h-9 w-full items-center gap-2 px-3 text-left text-[11px] text-[#B91C1C] hover:bg-[#FEF2F2] focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#14532D] disabled:cursor-not-allowed disabled:opacity-50"
@@ -765,6 +870,10 @@ function CampaignInspector({
       )}
     </div>
   )
+}
+
+function getCampaignDisplayName(name) {
+  return typeof name === 'string' && name.trim() ? name.trim() : 'Untitled campaign'
 }
 
 function CampaignStatus({ summary, checked }) {

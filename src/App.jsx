@@ -29,14 +29,15 @@ function App() {
       const savedWorkspace = window.localStorage.getItem('campaignguard:workspace')
       if (savedWorkspace) {
         const parsedWorkspace = JSON.parse(savedWorkspace)
-        if (!isWorkspace(parsedWorkspace)) {
+        const cleanedWorkspace = removeEmptyCampaignEntries(parsedWorkspace)
+        if (!isWorkspace(cleanedWorkspace)) {
           throw new Error('The saved draft has an unexpected format.')
         }
         setWorkspace({
-          ...parsedWorkspace,
-          campaigns: parsedWorkspace.campaigns.map((item) => ({
+          ...cleanedWorkspace,
+          campaigns: cleanedWorkspace.campaigns.map((item) => ({
             ...item,
-            name: item.name.trim() || 'Campaign draft',
+            name: item.name.trim() || 'Untitled campaign',
           })),
         })
         setSaveStatus('Saved on this device')
@@ -573,7 +574,7 @@ function isWorkspace(value) {
     value &&
       Array.isArray(value.campaigns) &&
       value.campaigns.length > 0 &&
-      value.campaigns.some((campaign) => campaign.id === value.activeCampaignId) &&
+      value.campaigns.some((campaign) => campaign?.id === value.activeCampaignId) &&
       value.campaigns.every(
         (campaign) =>
           campaign &&
@@ -584,6 +585,26 @@ function isWorkspace(value) {
           Array.isArray(campaign.leads),
       ),
   )
+}
+
+function removeEmptyCampaignEntries(workspace) {
+  if (!workspace || !Array.isArray(workspace.campaigns)) return workspace
+
+  const campaigns = workspace.campaigns.filter(
+    (campaign) => typeof campaign !== 'string' || campaign.trim() !== '',
+  )
+  const activeCampaign = campaigns.find(
+    (campaign) => campaign && typeof campaign === 'object' && campaign.id === workspace.activeCampaignId,
+  )
+  const fallbackCampaign = campaigns.find(
+    (campaign) => campaign && typeof campaign === 'object' && typeof campaign.id === 'string',
+  )
+
+  return {
+    ...workspace,
+    campaigns,
+    activeCampaignId: activeCampaign?.id ?? fallbackCampaign?.id ?? workspace.activeCampaignId,
+  }
 }
 
 export default App
