@@ -18,6 +18,7 @@ function CampaignInspector({
   storageError,
   importError,
   importing,
+  pendingImport,
   exportError,
   feedback,
   onCampaignNameChange,
@@ -27,6 +28,8 @@ function CampaignInspector({
   onAddTemplate,
   onRemoveTemplate,
   onImportCsv,
+  onConfirmCsvImport,
+  onCancelCsvImport,
   onExportReadyLeads,
   onExportReviewReport,
   onSelectLead,
@@ -41,6 +44,9 @@ function CampaignInspector({
   const [newCampaignName, setNewCampaignName] = useState('')
   const fileInputRef = useRef(null)
   const activeTemplate = campaign.templates[activeTemplateIndex]
+  const importTargetCampaign = pendingImport
+    ? campaigns.find((item) => item.id === pendingImport.campaignId)
+    : null
 
   useEffect(() => {
     setActiveWorkflowStep('campaign')
@@ -441,6 +447,102 @@ function CampaignInspector({
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {pendingImport && (
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-[#202522]/35 px-4 py-5"
+          role="presentation"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) onCancelCsvImport()
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="csv-preview-title"
+            aria-describedby="csv-preview-description"
+            className="my-auto w-full max-w-[680px] border border-[#e3e7e2] bg-white shadow-[0_12px_48px_rgba(32,37,34,0.16)]"
+            onKeyDown={(event) => {
+              if (event.key === 'Escape') onCancelCsvImport()
+            }}
+          >
+            <div className="border-b border-[#e5e8e4] px-4 py-4 sm:px-5">
+              <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-[#7b857e]">CSV IMPORT</p>
+              <h2 id="csv-preview-title" className="mt-1 text-[15px] font-semibold text-[#27332b]">
+                Review lead list
+              </h2>
+              <p id="csv-preview-description" className="mt-1 break-all text-[11px] text-[#778079]">
+                {pendingImport.fileName} · {pendingImport.leads.length} leads · {pendingImport.headers.length} columns
+              </p>
+            </div>
+
+            <div className="px-4 py-4 sm:px-5">
+              <p className="border-l-2 border-[#b99a61] bg-[#faf8f2] px-3 py-2 text-[11px] leading-[1.6] text-[#635b49]">
+                This will replace the lead list for <strong>{importTargetCampaign?.name || 'this campaign'}</strong>.
+                The current list and its field mappings will stay as they are until you confirm.
+              </p>
+
+              <div className="mt-4 max-h-[280px] overflow-auto border border-[#e5e8e4]">
+                <table className="min-w-full border-collapse text-left text-[10px]">
+                  <thead className="sticky top-0 bg-[#f7f8f6] text-[#5e6961]">
+                    <tr>
+                      {pendingImport.headers.map((header) => (
+                        <th
+                          key={header}
+                          scope="col"
+                          title={header}
+                          className="max-w-[200px] border-b border-[#e5e8e4] px-3 py-2 font-semibold"
+                        >
+                          <span className="block truncate">{header}</span>
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#edf0ec]">
+                    {pendingImport.leads.slice(0, 5).map((lead) => (
+                      <tr key={lead.id} className="text-[#455148]">
+                        {pendingImport.headers.map((header) => {
+                          const value = lead.fields[header] || ''
+                          return (
+                            <td
+                              key={header}
+                              title={value}
+                              className="max-w-[200px] px-3 py-2"
+                            >
+                              <span className="block truncate">{value || '—'}</span>
+                            </td>
+                          )
+                        })}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="mt-2 text-[10px] text-[#818a83]">
+                Showing {Math.min(5, pendingImport.leads.length)} of {pendingImport.leads.length} leads.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap justify-end gap-2 border-t border-[#e5e8e4] bg-[#fbfcfa] px-4 py-3 sm:px-5">
+              <button
+                type="button"
+                autoFocus
+                onClick={onCancelCsvImport}
+                className="min-h-9 border border-[#dfe4df] px-3 text-[11px] font-medium text-[#59655d] hover:bg-[#f3f5f2] focus-visible:outline-2 focus-visible:outline-[#3D6854]"
+              >
+                Cancel import
+              </button>
+              <button
+                type="button"
+                onClick={onConfirmCsvImport}
+                className="min-h-9 bg-[#3D6854] px-3 text-[11px] font-semibold text-white hover:bg-[#315743] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3D6854]"
+              >
+                {importTargetCampaign?.leads.length ? 'Replace lead list' : 'Import lead list'}
+              </button>
+            </div>
           </div>
         </div>
       )}

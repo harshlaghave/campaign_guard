@@ -14,6 +14,7 @@ function App() {
   const [activeTemplateIndex, setActiveTemplateIndex] = useState(0)
   const [importError, setImportError] = useState('')
   const [importing, setImporting] = useState(false)
+  const [pendingImport, setPendingImport] = useState(null)
   const [exportError, setExportError] = useState('')
   const [feedback, setFeedback] = useState('')
 
@@ -84,6 +85,7 @@ function App() {
     setSelectedLeadId(null)
     setActiveTemplateIndex(0)
     setImportError('')
+    setPendingImport(null)
     setFeedback('Blank campaign created. Add a message and import your lead list.')
   }
 
@@ -108,6 +110,7 @@ function App() {
     setSelectedLeadId(null)
     setActiveTemplateIndex(0)
     setImportError('')
+    setPendingImport(null)
     setFeedback('')
   }
 
@@ -139,31 +142,56 @@ function App() {
   }
 
   async function importCsv(file) {
+    const targetCampaign = campaign
     setImporting(true)
     setImportError('')
     setFeedback('')
+    setPendingImport(null)
 
     try {
       const imported = await parseLeadsCsv(file)
-      updateActiveCampaign((current) => ({
-        ...current,
-        headers: imported.headers,
-        leads: imported.leads,
-        fieldMappings: Object.fromEntries(
-          Object.entries(current.fieldMappings || {}).filter(([, header]) =>
-            imported.headers.some((item) => normalizeFieldName(item) === normalizeFieldName(header)),
-          ),
-        ),
-        isDemo: false,
-        lastCheckedAt: null,
-      }))
-      setSelectedLeadId(imported.leads[0]?.id || null)
-      setFeedback(`${imported.leads.length} leads imported from ${file.name}.`)
+      setPendingImport({
+        ...imported,
+        campaignId: targetCampaign.id,
+        fileName: file.name,
+      })
     } catch (error) {
       setImportError(error.message)
     } finally {
       setImporting(false)
     }
+  }
+
+  function confirmCsvImport() {
+    if (!pendingImport) return
+
+    const imported = pendingImport
+    setWorkspace((current) => ({
+      ...current,
+      activeCampaignId: imported.campaignId,
+      campaigns: current.campaigns.map((item) =>
+        item.id === imported.campaignId
+          ? {
+              ...item,
+              headers: imported.headers,
+              leads: imported.leads,
+              fieldMappings: retainFieldMappings(item.fieldMappings, imported.headers),
+              isDemo: false,
+              lastCheckedAt: null,
+            }
+          : item,
+      ),
+    }))
+    setSelectedLeadId(imported.leads[0]?.id || null)
+    setImportError('')
+    setPendingImport(null)
+    setFeedback(`${imported.leads.length} leads imported from ${imported.fileName}.`)
+  }
+
+  function cancelCsvImport() {
+    if (!pendingImport) return
+    setPendingImport(null)
+    setFeedback(`Import of ${pendingImport.fileName} cancelled. The current lead list was not changed.`)
   }
 
   function updateLeadField(leadId, field, value) {
@@ -281,6 +309,7 @@ function App() {
       storageError={storageError}
       importError={importError}
       importing={importing}
+      pendingImport={pendingImport}
       exportError={exportError}
       feedback={feedback}
       onCampaignNameChange={updateCampaignName}
@@ -290,6 +319,8 @@ function App() {
       onAddTemplate={addTemplate}
       onRemoveTemplate={removeTemplate}
       onImportCsv={importCsv}
+      onConfirmCsvImport={confirmCsvImport}
+      onCancelCsvImport={cancelCsvImport}
       onExportReadyLeads={exportReadyLeads}
       onExportReviewReport={exportReviewReport}
       onSelectLead={setSelectedLeadId}
@@ -299,6 +330,15 @@ function App() {
       onRunChecks={runChecks}
       onCreateCampaign={createCampaign}
     />
+  )
+}
+
+function retainFieldMappings(fieldMappings, headers) {
+  const availableHeaders = new Set(headers.map(normalizeFieldName))
+  return Object.fromEntries(
+    Object.entries(fieldMappings || {}).filter(([, header]) =>
+      availableHeaders.has(normalizeFieldName(header)),
+    ),
   )
 }
 

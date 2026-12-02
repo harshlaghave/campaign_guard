@@ -34,6 +34,7 @@ The campaign review workbench currently includes:
 - Editable campaign drafts saved in browser local storage
 - Multiple editable message steps with template-variable checks
 - CSV upload and a downloadable sample list
+- CSV replacement preview with an explicit confirmation before the current list is changed
 - Map message-template fields to differently named CSV columns
 - Download of ready, non-excluded leads as CSV
 - Full review report CSV with per-lead status and issue details, including excluded leads
