@@ -123,6 +123,28 @@ test('matches CSV columns case-insensitively and ignores unused columns', () => 
   assert.equal(validation.results[0].steps[0].message, 'Hello Juniper Works.')
 })
 
+test('maps template variables to CSV columns and reports missing mapped values', () => {
+  const campaign = createCampaign()
+  campaign.headers = ['first_name', 'Company']
+  campaign.templates = [{ id: 'step-1', label: 'Step 1', body: 'Hello {{first_name}} at {{company_name}}.' }]
+  campaign.leads = [
+    { id: 'mapped-lead', fields: { first_name: 'Noor', Company: 'Juniper Works' }, excluded: false },
+  ]
+
+  const beforeMapping = validateCampaign(campaign)
+  assert.ok(beforeMapping.results[0].steps[0].issues.some((issue) => issue.type === 'UNKNOWN_VARIABLE'))
+
+  campaign.fieldMappings = { company_name: 'Company' }
+  const mappedValidation = validateCampaign(campaign)
+  assert.equal(mappedValidation.summary.errors, 0)
+  assert.equal(mappedValidation.results[0].steps[0].message, 'Hello Noor at Juniper Works.')
+
+  campaign.leads[0].fields.Company = ''
+  const emptyMappedValue = validateCampaign(campaign).results[0].steps[0].issues[0]
+  assert.equal(emptyMappedValue.type, 'MISSING_FIELD')
+  assert.equal(emptyMappedValue.field, 'Company')
+})
+
 test('flags empty steps, invalid email, and exact duplicate messages', () => {
   const campaign = createCampaign()
   campaign.templates[0].body = ''

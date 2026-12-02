@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import CampaignInspector from './pages/CampaignInspector'
 import { createInitialWorkspace } from './data/demoCampaign'
-import { validateCampaign } from './utils/campaignValidation'
+import { normalizeFieldName, validateCampaign } from './utils/campaignValidation'
 import { createReadyLeadsCsv, createReviewReportCsv } from './utils/exportReadyLeads'
 import { parseLeadsCsv } from './utils/parseLeadsCsv'
 
@@ -73,6 +73,7 @@ function App() {
       headers: [],
       templates: [{ id: `${id}-step-1`, label: 'Step 1', body: '' }],
       leads: [],
+      fieldMappings: {},
       lastCheckedAt: null,
     }
 
@@ -148,6 +149,11 @@ function App() {
         ...current,
         headers: imported.headers,
         leads: imported.leads,
+        fieldMappings: Object.fromEntries(
+          Object.entries(current.fieldMappings || {}).filter(([, header]) =>
+            imported.headers.some((item) => normalizeFieldName(item) === normalizeFieldName(header)),
+          ),
+        ),
         isDemo: false,
         lastCheckedAt: null,
       }))
@@ -174,6 +180,17 @@ function App() {
       ),
     }))
     setFeedback('Correction saved. Validation results have been updated.')
+  }
+
+  function updateTemplateFieldMapping(variableName, header) {
+    updateActiveCampaign((current) => {
+      const fieldMappings = { ...(current.fieldMappings || {}) }
+      const key = normalizeFieldName(variableName)
+      if (header) fieldMappings[key] = header
+      else delete fieldMappings[key]
+      return { ...current, fieldMappings, lastCheckedAt: null }
+    })
+    setFeedback('Template field mapping saved. Validation results have been updated.')
   }
 
   function toggleLeadExcluded(leadId) {
@@ -277,6 +294,7 @@ function App() {
       onExportReviewReport={exportReviewReport}
       onSelectLead={setSelectedLeadId}
       onUpdateLeadField={updateLeadField}
+      onMapTemplateField={updateTemplateFieldMapping}
       onToggleLeadExcluded={toggleLeadExcluded}
       onRunChecks={runChecks}
       onCreateCampaign={createCampaign}

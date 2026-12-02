@@ -31,6 +31,7 @@ function CampaignInspector({
   onExportReviewReport,
   onSelectLead,
   onUpdateLeadField,
+  onMapTemplateField,
   onToggleLeadExcluded,
   onRunChecks,
   onCreateCampaign,
@@ -380,8 +381,11 @@ function CampaignInspector({
                 lead={selectedLead}
                 result={selectedResult}
                 activeStep={activeTemplateIndex}
+                headers={campaign.headers}
+                fieldMappings={campaign.fieldMappings || {}}
                 summary={summary}
                 onUpdateField={onUpdateLeadField}
+                onMapTemplateField={onMapTemplateField}
                 onToggleExcluded={onToggleLeadExcluded}
               />
             </div>

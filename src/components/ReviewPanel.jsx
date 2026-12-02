@@ -6,8 +6,11 @@ function ReviewPanel({
   lead,
   result,
   activeStep,
+  headers,
+  fieldMappings,
   summary,
   onUpdateField,
+  onMapTemplateField,
   onToggleExcluded,
 }) {
   const [editingField, setEditingField] = useState('')
@@ -34,7 +37,10 @@ function ReviewPanel({
   const allErrors = getUniqueIssues(result, 'error')
   const allWarnings = getUniqueIssues(result, 'warning')
   const correctionFields = getCorrectableFields([...allErrors, ...allWarnings], lead.fields || {})
-  const hasCompanyIssue = correctionFields.some((field) => normalizeFieldName(field) === 'company_name')
+  const mappingVariables = getMappingVariables(allErrors, fieldMappings)
+  const headerFields = Object.fromEntries(headers.map((header) => [header, true]))
+  const hasCompanyIssue = correctionFields.some((field) => normalizeFieldName(field) === 'company_name') ||
+    allErrors.some((issue) => issue.type === 'MISSING_FIELD' && issue.message.toLowerCase().includes('company name'))
 
   return (
     <section id="review" aria-labelledby="review-heading" className="scroll-mt-24">
@@ -120,6 +126,40 @@ function ReviewPanel({
             {activeStepResult ? renderPreview(activeStepResult.message) : 'Add a message step to see a preview.'}
           </p>
         </section>
+
+        {mappingVariables.length > 0 && !lead.excluded && (
+          <section aria-label="Map template fields" className="mt-4 border-t border-[#ecefeb] pt-3">
+            <p className="mb-2 text-[10px] leading-[1.5] text-[#737d75]">
+              Choose the CSV column that fills each message field for every lead.
+            </p>
+            <div className="space-y-2">
+              {mappingVariables.map((variable) => {
+                const key = normalizeFieldName(variable)
+                const automaticHeader = findFieldKey(headerFields, variable)
+                return (
+                  <label key={key} className="flex flex-wrap items-center justify-between gap-2">
+                    <code className="font-mono text-[10px] text-[#59675d]">{`{{${variable}}}`}</code>
+                    <select
+                      aria-label={`CSV column for ${variable}`}
+                      value={fieldMappings[key] || ''}
+                      onChange={(event) => onMapTemplateField(variable, event.target.value)}
+                      className="min-h-8 max-w-full rounded border border-[#dfe4df] bg-white px-2 text-[10px] text-[#45564b] outline-none focus:border-[#6f987b] focus:ring-2 focus:ring-[#e8f0e8]"
+                    >
+                      <option value="">
+                        {automaticHeader ? `Automatic match: ${automaticHeader}` : 'Choose a CSV column'}
+                      </option>
+                      {headers.map((header, index) => (
+                        <option key={`${header}-${index}`} value={header}>
+                          {header || 'Unnamed column'}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )
+              })}
+            </div>
+          </section>
+        )}
 
         {correctionFields.length > 0 && !lead.excluded && (
           <section aria-label="Correct lead fields" className="mt-4">
@@ -263,6 +303,19 @@ function getCorrectableFields(issues, fields) {
     fieldKeys.set(normalizeFieldName(field), field)
   }
   return [...fieldKeys.values()]
+}
+
+function getMappingVariables(errors, fieldMappings) {
+  const variables = new Map()
+  for (const issue of errors) {
+    if (issue.type === 'UNKNOWN_VARIABLE' && issue.field) {
+      variables.set(normalizeFieldName(issue.field), issue.field)
+    }
+  }
+  for (const variable of Object.keys(fieldMappings)) {
+    variables.set(normalizeFieldName(variable), variable)
+  }
+  return [...variables.values()]
 }
 
 function formatFieldLabel(field) {

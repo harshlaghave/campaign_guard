@@ -51,12 +51,13 @@ export function extractTemplateVariables(template) {
   return variables
 }
 
-export function renderTemplate(template, fields) {
+export function renderTemplate(template, fields, fieldMappings = {}) {
   return String(template || '').replace(VARIABLE_PATTERN, (_match, rawName) => {
     const variableName = rawName.trim()
     if (!VALID_VARIABLE_NAME.test(variableName)) return `[invalid variable]`
 
-    const fieldKey = findFieldKey(fields, variableName)
+    const mappedFieldName = fieldMappings[normalizeFieldName(variableName)] || variableName
+    const fieldKey = findFieldKey(fields, mappedFieldName)
     if (!fieldKey) return `[${variableName} unavailable]`
 
     const value = String(fields[fieldKey] || '').trim()
@@ -69,7 +70,7 @@ function hasMalformedVariable(template) {
   return withoutValidVariables.includes('{{') || withoutValidVariables.includes('}}')
 }
 
-function validateStep(template, lead, headers) {
+function validateStep(template, lead, headers, fieldMappings) {
   const body = String(template?.body || '')
   const fields = lead.fields || {}
   const issues = []
@@ -101,8 +102,9 @@ function validateStep(template, lead, headers) {
       continue
     }
 
-    const headerKey = findFieldKey(Object.fromEntries(headers.map((header) => [header, true])), variableName)
-    const fieldKey = findFieldKey(fields, variableName)
+    const mappedFieldName = fieldMappings[normalizeFieldName(variableName)] || variableName
+    const headerKey = findFieldKey(Object.fromEntries(headers.map((header) => [header, true])), mappedFieldName)
+    const fieldKey = findFieldKey(fields, mappedFieldName)
 
     if (!headerKey) {
       issues.push({
@@ -115,7 +117,7 @@ function validateStep(template, lead, headers) {
       issues.push({
         severity: 'error',
         type: 'MISSING_FIELD',
-        field: variableName,
+        field: fieldKey || headerKey || mappedFieldName,
         message: `${formatFieldName(variableName)} is empty.`,
       })
     }
@@ -124,7 +126,7 @@ function validateStep(template, lead, headers) {
   return {
     templateId: template?.id,
     label: template?.label || 'Message step',
-    message: renderTemplate(body, fields),
+    message: renderTemplate(body, fields, fieldMappings),
     issues,
   }
 }
@@ -203,9 +205,10 @@ export function validateCampaign(campaign) {
   const leads = campaign?.leads || []
   const templates = campaign?.templates || []
   const headers = campaign?.headers || []
+  const fieldMappings = campaign?.fieldMappings || {}
 
   const results = leads.map((lead) => {
-    const steps = templates.map((template) => validateStep(template, lead, headers))
+    const steps = templates.map((template) => validateStep(template, lead, headers, fieldMappings))
     const emailKey = findFieldKey(lead.fields || {}, 'email')
     const email = emailKey ? String(lead.fields[emailKey] || '').trim() : ''
     const hasEmailColumn = Boolean(findFieldKey(Object.fromEntries(headers.map((header) => [header, true])), 'email'))

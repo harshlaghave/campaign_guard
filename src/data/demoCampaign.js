@@ -3,6 +3,7 @@ export const demoCampaign = {
   name: 'Engineering leadership outreach',
   isDemo: true,
   headers: ['first_name', 'last_name', 'company_name', 'job_title', 'focus_area', 'email'],
+  fieldMappings: {},
   templates: [
     {
       id: 'step-1',
@@ -86,6 +87,7 @@ export function createEmptyCampaign(id, name) {
     name,
     isDemo: false,
     headers: [],
+    fieldMappings: {},
     templates: [{ id: `${id}-step-1`, label: 'Step 1', body: '' }],
     leads: [],
     lastCheckedAt: null,
